@@ -1,0 +1,22 @@
+{
+  "name": "lab3-nelgamacie",
+  "version": "1.0.0",
+  "description": "Please put all front-end files in the folder named `client` and all back-end files in the folder named `server`.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "Nour Mohamed",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Western-Webtech/lab3-nelgamacie.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Western-Webtech/lab3-nelgamacie/issues"
+  },
+  "homepage": "https://github.com/Western-Webtech/lab3-nelgamacie#readme",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
