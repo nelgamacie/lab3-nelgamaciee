@@ -67,3 +67,133 @@
     });
   }
   
+// ======================================================
+// MEMBERS (Dropdown-Driven + Checkbox Delete)
+// ======================================================
+
+// Handle adding a new member to a selected course
+document.getElementById("addMemberForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // Prevents the page from reloading after submission
+  
+    // Check that a course has been selected from the dropdown
+    const courseSel = document.getElementById("memberCourseSelect").value;
+    if (!courseSel) return alert("Please select a course first.");
+  
+    // Parse selected course (term and section values)
+    const { term, section } = JSON.parse(courseSel);
+  
+    // Build the new member object from input fields
+    const member = {
+      id: sanitizeInput(document.getElementById("memberID").value),
+      first: sanitizeInput(document.getElementById("firstName").value),
+      last: sanitizeInput(document.getElementById("lastName").value),
+      role: sanitizeInput(document.getElementById("role").value),
+    };
+  
+    // Send a POST request to the backend to add this member to the selected course
+    const res = await apiRequest("/api/members", "POST", { term, section, members: [member] });
+  
+    // Show confirmation or error message
+    alert(res.error || `✅ Added: ${member.first} ${member.last} (${member.id})`);
+  
+    // Reset the form after successful submission
+    e.target.reset();
+  
+    // Refresh all member dropdowns and related lists to reflect changes
+    await refreshAfter("member", { term, section });
+  });
+  
+  
+  // Handle viewing members for the selected course
+  document.getElementById("viewMembersBtn").addEventListener("click", async () => {
+    // Ensure a course is selected before trying to view members
+    const courseSel = document.getElementById("memberCourseSelect").value;
+    if (!courseSel) return alert("Select a course first.");
+  
+    const { term, section } = JSON.parse(courseSel);
+  
+    // Get all members for the selected course from the backend
+    const members = await apiRequest(`/api/members?term=${term}&section=${section}`);
+  
+    // Get the container where members will be displayed
+    const container = document.getElementById("memberList");
+    clearElement(container); // Clear existing content
+  
+    // If there are no members, display a friendly message
+    if (!members.length) {
+      container.textContent = "No members found.";
+      return;
+    }
+  
+    // --- Create a "Select All" checkbox at the top ---
+    const selectAllDiv = document.createElement("div");
+    const selectAll = document.createElement("input");
+    selectAll.type = "checkbox";
+    selectAll.id = "selectAll";
+    const label = document.createElement("label");
+    label.textContent = "Select All";
+    label.htmlFor = "selectAll";
+    selectAllDiv.appendChild(selectAll);
+    selectAllDiv.appendChild(label);
+    container.appendChild(selectAllDiv);
+  
+    // --- Display each member as a checkbox card ---
+    members.forEach((m) => {
+      const div = document.createElement("div");
+      div.className = "memberCard";
+  
+      // Create a checkbox for each member
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.className = "memberCheckbox";
+      cb.value = m.id;
+  
+      // Show member ID, name, and role next to the checkbox
+      const span = document.createElement("span");
+      span.textContent = `${m.id} - ${m.first} ${m.last} (${m.role})`;
+  
+      // Add the checkbox and text to the div
+      div.appendChild(cb);
+      div.appendChild(span);
+      container.appendChild(div);
+    });
+  
+    // --- Handle "Select All" checkbox toggle ---
+    selectAll.addEventListener("change", () => {
+      // If "Select All" is checked, check all member checkboxes; otherwise, uncheck them
+      document.querySelectorAll(".memberCheckbox").forEach((cb) => {
+        cb.checked = selectAll.checked;
+      });
+    });
+  });
+  
+  
+  // Handle deleting selected members from a course
+  document.getElementById("deleteSelectedBtn").addEventListener("click", async () => {
+    // Ensure a course is selected first
+    const courseSel = document.getElementById("memberCourseSelect").value;
+    if (!courseSel) return alert("Select a course first.");
+  
+    const { term, section } = JSON.parse(courseSel);
+  
+    // Collect the IDs of all checked members
+    const ids = Array.from(document.querySelectorAll(".memberCheckbox"))
+      .filter((cb) => cb.checked)
+      .map((cb) => cb.value);
+  
+    // If no members are selected, show a warning
+    if (ids.length === 0) return alert("Select at least one member to delete.");
+  
+    // Send DELETE request to the backend to remove those members
+    const res = await apiRequest("/api/members", "DELETE", { term, section, ids });
+  
+    // Display result message
+    alert(res.message || res.error);
+  
+    // Refresh the member dropdowns and list after deletion
+    await refreshAfter("member", { term, section });
+  
+    // Automatically reload the member list to reflect the updated data
+    document.getElementById("viewMembersBtn").click();
+  });  
+  

@@ -47,6 +47,42 @@
 
     <div id="courseList"></div>
   </section>
+
+  <!-- ==================== MEMBERS ==================== -->
+<section id="members" class="tab-content">
+  <h2>Members</h2>
+
+  <!-- Select Course (dropdown instead of typing term/section) -->
+  <div class="form-grid">
+    <label for="memberCourseSelect">Select Course:</label>
+    <select id="memberCourseSelect" class="course-select"></select>
+  </div>
+
+  <!-- Add Member -->
+  <form id="addMemberForm" class="form-grid">
+    <label for="memberID">ID:</label>
+    <input type="text" id="memberID" placeholder="A1234567" maxlength="8" required />
+    <label for="firstName">First:</label>
+    <input type="text" id="firstName" placeholder="John" maxlength="200" required />
+    <label for="lastName">Last:</label>
+    <input type="text" id="lastName" placeholder="Doe" maxlength="200" required />
+    <label for="role">Role:</label>
+    <input type="text" id="role" placeholder="student" maxlength="10" />
+    <button type="submit">➕ Add Member</button>
+  </form>
+
+  <!-- View Members -->
+  <div class="form-grid">
+    <button id="viewMembersBtn">📋 View Members</button>
+  </div>
+
+  <!-- Delete Selected -->
+  <div class="form-grid">
+    <button id="deleteSelectedBtn" class="danger">🗑️ Delete Selected Members</button>
+  </div>
+
+  <div id="memberList"></div>
+</section>
   </section>
 </main>
 
