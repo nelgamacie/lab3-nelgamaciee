@@ -327,4 +327,162 @@ app.post("/api/signup", async (req, res) => {
     res.status(404).json({ error: "Slot not found." });
   });
   
+  
+  // ------------------------------
+  // MEMBER SIGN-UP & REMOVAL
+  // ------------------------------
+  
+  // Add a member to a specific slot in a signup sheet
+  app.post("/api/signup/member", async (req, res) => {
+    const signupID = sanitizeNumber(req.body.signupID);
+    const slotID = sanitizeNumber(req.body.slotID);
+    const memberID = sanitizeText(req.body.memberID, 8);
+    const data = await loadAppData();
+  
+    // Search through all courses and signups
+    for (const c of data.courses) {
+      const sheet = (c.signups || []).find((s) => s.id === signupID);
+      if (!sheet) continue;
+  
+      const slot = sheet.slots.find((sl) => sl.id === slotID);
+      if (!slot) return res.status(404).json({ error: "Slot not found." });
+  
+      // Prevent duplicate sign-ups or overfilling the slot
+      if (slot.members.find((m) => m.id === memberID))
+        return res.status(400).json({ error: "Member already signed up." });
+      if (slot.members.length >= slot.maxMembers)
+        return res.status(400).json({ error: "Slot is full." });
+  
+      // Add the member to the slot
+      slot.members.push({ id: memberID });
+      await saveAppData(data);
+      return res.json({ success: true, message: `Member ${memberID} signed up.` });
+    }
+  
+    res.status(404).json({ error: "Signup sheet not found." });
+  });
+  
+  // Remove a member from their assigned slot
+  app.delete("/api/signup/member", async (req, res) => {
+    const signupID = sanitizeNumber(req.body.signupID);
+    const memberID = sanitizeText(req.body.memberID, 8);
+    const data = await loadAppData();
+  
+    // Find the signup sheet and remove member from its slots
+    for (const c of data.courses) {
+      const sheet = (c.signups || []).find((s) => s.id === signupID);
+      if (!sheet) continue;
+  
+      // Search through each slot to find the member
+      for (const slot of sheet.slots || []) {
+        const index = slot.members.findIndex((m) => m.id === memberID);
+        if (index !== -1) {
+          // Remove member and save changes
+          slot.members.splice(index, 1);
+          await saveAppData(data);
+          return res.json({
+            success: true,
+            message: `Member ${memberID} removed from slot ${slot.id}.`,
+          });
+        }
+      }
+    }
+  
+    res.status(404).json({ error: "Member not found in any slot." });
+  });
+  // ------------------------------------------------------
+// 3️⃣ GRADING MANAGEMENT
+// ------------------------------------------------------
+
+// Add or update a member’s grade for a specific signup sheet
+app.put("/api/grade", async (req, res) => {
+    // Clean and validate all incoming data
+    const memberID = sanitizeText(req.body.memberID, 8);
+    const sheetID = sanitizeNumber(req.body.sheetID);
+    const grade = sanitizeNumber(req.body.grade, 0, 999);
+    const comment = sanitizeText(req.body.comment, 500);
+  
+    // Both memberID and sheetID are required
+    if (!memberID || !sheetID)
+      return res.status(400).json({ error: "Missing parameters." });
+  
+    const data = await loadAppData();
+  
+    // Ensure there’s a grade record for this member
+    data.grades[memberID] = data.grades[memberID] || {};
+  
+    // If a grade already exists, update it — otherwise, create a new one
+    const existing = data.grades[memberID][sheetID];
+    if (existing) {
+      // Append new comments and overwrite grade
+      existing.comment = (existing.comment + " " + comment).trim();
+      existing.grade = grade;
+    } else {
+      // Create new entry for this member + sheet combination
+      data.grades[memberID][sheetID] = { grade, comment };
+    }
+  
+    // Save everything to the JSON file
+    await saveAppData(data);
+  
+    // Return confirmation and the updated grade record
+    res.json({
+      success: true,
+      message: "Grade saved.",
+      data: data.grades[memberID][sheetID],
+    });
+  });
+  
+  
+  // Retrieve grades for all members signed up in a specific slot
+  app.get("/api/grades", async (req, res) => {
+    const slotID = sanitizeNumber(req.query.slotID);
+    const data = await loadAppData();
+  
+    // Variables used to store what we find while searching
+    let foundSlot = null,
+        foundSheet = null,
+        courseFound = null;
+  
+    // Look through all courses → sign-up sheets → slots
+    for (const c of data.courses) {
+      for (const s of c.signups || []) {
+        const slot = (s.slots || []).find((sl) => sl.id === slotID);
+        if (slot) {
+          foundSlot = slot;
+          foundSheet = s;
+          courseFound = c;
+          break;
+        }
+      }
+      if (foundSlot) break;
+    }
+  
+    // If slot isn’t found, return an error
+    if (!foundSlot) return res.status(404).json({ error: "Slot not found." });
+  
+    // Build a list of all members in this slot with their grades and comments
+    const result = (foundSlot.members || []).map((m) => {
+      const memberID = m.id;
+  
+      // Find member’s full name from the course list
+      const courseMem =
+        (courseFound.members || []).find((mem) => mem.id === memberID) || {};
+  
+      // Get their grade entry (if one exists)
+      const entry = (data.grades[memberID] || {})[foundSheet.id] || {};
+  
+      // Return combined details (name + grade + comment)
+      return {
+        memberID,
+        first: courseMem.first || "",
+        last: courseMem.last || "",
+        grade: entry.grade ?? null,
+        comment: entry.comment || "",
+      };
+    });
+  
+    // Send all grade data for this slot back to the front end
+    res.json(result);
+  });
 });
