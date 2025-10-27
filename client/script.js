@@ -429,3 +429,70 @@ document.getElementById("signupMemberForm").addEventListener("submit", async (e)
     await refreshAfter("slot", { signupID: document.getElementById("slotSheetID").value });
   });
   
+
+  // ======================================================
+  // GRADING
+  // ======================================================
+  
+  // Handle entering or updating a member's grade and comment for a signup sheet
+  document.getElementById("enterGradeForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // Prevent form submission reload
+  
+    // Collect grade entry input values
+    const payload = {
+      memberID: document.getElementById("gradeMemberID").value.trim(),
+      sheetID: parseInt(document.getElementById("gradeSheetID").value),
+      grade: parseInt(document.getElementById("gradeValue").value),
+      comment: document.getElementById("gradeComment").value.trim(),
+    };
+  
+    // Send PUT request to backend to record or update grade
+    const res = await apiRequest("/api/grade", "PUT", payload);
+  
+    // Display the result message from backend (success or error)
+    const resultDiv = document.getElementById("gradeResult");
+    clearElement(resultDiv);
+    const p = document.createElement("p");
+    p.textContent = res.message || res.error;
+    resultDiv.appendChild(p);
+  });
+  
+  
+  // ======================================================
+  // VIEW GRADES BY SLOT
+  // ======================================================
+  
+  // Handle displaying all member grades for a specific slot
+  document.getElementById("viewGradesForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // Prevent default reload
+  
+    const slotID = document.getElementById("gradeSlotID").value.trim();
+    const list = document.getElementById("gradeList");
+    clearElement(list); // Clear any existing results
+  
+    // Ensure a slot is selected before requesting grades
+    if (!slotID) {
+      list.textContent = "Select a slot first.";
+      return;
+    }
+  
+    // Fetch all members and their grades for the selected slot
+    const members = await apiRequest(`/api/grades?slotID=${slotID}`);
+  
+    // Handle case where no grades exist for the slot
+    if (!members.length) {
+      list.textContent = "No grades found.";
+      return;
+    }
+  
+    // Display each member's grade and comment as a card element
+    members.forEach((m) => {
+      const div = document.createElement("div");
+      div.className = "memberCard";
+      div.textContent = `${m.first} ${m.last} (${m.memberID}) – Grade: ${m.grade ?? "N/A"} | Comment: ${
+        m.comment || "None"
+      }`;
+      list.appendChild(div);
+    });
+  });
+
