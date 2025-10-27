@@ -20,6 +20,41 @@ const DATA_DIR = path.join(__dirname, "data");
 // Path to the main JSON file that stores all app data
 const APPDATA_FILE = path.join(DATA_DIR, "appData.json");
 
+// ---------- Helper Functions ----------
+
+// Removes any unwanted or unsafe characters from user input (basic sanitization)
+function sanitizeText(str, max = 200) {
+  if (typeof str !== "string") return "";
+  return str.replace(/[<>]/g, "").substring(0, max).trim();
+}
+
+// Ensures any numeric input is valid and within range
+function sanitizeNumber(n, min = 0, max = 9999, def = 0) {
+  const num = parseInt(n);
+  if (isNaN(num) || num < min || num > max) return def;
+  return num;
+}
+
+// Reads and loads data from the main appData.json file
+async function loadAppData() {
+  await fs.ensureDir(DATA_DIR); // Make sure the "data" directory exists
+  try {
+    return await fs.readJSON(APPDATA_FILE); // Read the JSON file if it exists
+  } catch {
+    // If file doesn’t exist yet, return default structure
+    return { courses: [], grades: {} };
+  }
+}
+
+// Saves updated data back to appData.json
+async function saveAppData(data) {
+  await fs.ensureDir(DATA_DIR); // Make sure directory exists
+  await fs.writeJSON(APPDATA_FILE, data, { spaces: 2 }); // Save data with formatting
+}
+
+// ------------------------------------------------------
+// 1️⃣ COURSE + MEMBER MANAGEMENT
+// ------------------------------------------------------
 
 // ------------------------------
 // Create a new course
@@ -485,4 +520,13 @@ app.put("/api/grade", async (req, res) => {
     // Send all grade data for this slot back to the front end
     res.json(result);
   });
-});
+  
+  // ------------------------------------------------------
+  // Server Start
+  // ------------------------------------------------------
+  
+  // Start the Express server on port 3000
+  app.listen(PORT, () => {
+    console.log(`✅ REST API running at http://localhost:${PORT}`);
+  });
+  

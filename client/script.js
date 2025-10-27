@@ -1,3 +1,247 @@
+// ======================================================
+// Helper & Utility Functions
+// ======================================================
+
+// Generic helper function for making API calls to the backend.
+// It supports GET, POST, PUT, and DELETE requests.
+// If 'data' is provided, it is sent as JSON in the request body.
+async function apiRequest(url, method = "GET", data = null) {
+    const options = { method, headers: { "Content-Type": "application/json" } };
+    if (data) options.body = JSON.stringify(data);
+    const res = await fetch(url, options);
+    return res.json();
+  }
+  
+  // Removes any HTML tags or unwanted spaces from user input.
+  // This helps protect against injection and formatting issues.
+  function sanitizeInput(str) {
+    return (str || "").replace(/[<>]/g, "").trim();
+  }
+  
+  // Utility to clear out all child elements of a given DOM element.
+  // Used before re-populating dropdowns or lists.
+  function clearElement(el) {
+    while (el.firstChild) el.removeChild(el.firstChild);
+  }
+  
+  // ======================================================
+  // UNIVERSAL REFRESH HELPERS
+  // ======================================================
+  // These functions dynamically refresh dropdown menus for
+  // courses, members, signup sheets, and slots whenever data changes.
+  
+  // ------------------------------------------------------
+  // Refresh course dropdowns (used across multiple tabs)
+  // ------------------------------------------------------
+  async function refreshCoursesDropdown() {
+    const courses = await apiRequest("/api/courses");
+    // Update every <select> element with the class 'course-select'
+    document.querySelectorAll(".course-select").forEach((sel) => {
+      clearElement(sel);
+      // Add default "Select Course" option
+      const def = document.createElement("option");
+      def.textContent = "-- Select Course --";
+      def.value = "";
+      sel.appendChild(def);
+  
+      // Populate all courses from the database
+      (courses || []).forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = JSON.stringify({ term: c.term, section: c.section });
+        opt.textContent = `${c.name} (Term ${c.term}, Sec ${c.section})`;
+        sel.appendChild(opt);
+      });
+    });
+  }
+  
+  // ------------------------------------------------------
+  // Refresh member dropdowns for the selected course
+  // ------------------------------------------------------
+  async function refreshMembersDropdown(selectedCourse) {
+    if (!selectedCourse) return; // If no course selected, skip
+    const { term, section } = selectedCourse;
+  
+    // Fetch members for the specific course/section
+    const members = await apiRequest(`/api/members?term=${term}&section=${section}`);
+  
+    // Update all dropdowns that list members
+    document.querySelectorAll(".member-select").forEach((sel) => {
+      clearElement(sel);
+      const def = document.createElement("option");
+      def.textContent = "-- Select Member --";
+      def.value = "";
+      sel.appendChild(def);
+  
+      // Add each member with name, ID, and role
+      (members || []).forEach((m) => {
+        const opt = document.createElement("option");
+        opt.value = m.id;
+        opt.textContent = `${m.first} ${m.last} (${m.id}) – ${m.role}`;
+        sel.appendChild(opt);
+      });
+    });
+  }
+  
+  // ------------------------------------------------------
+  // Refresh signup sheet dropdowns for the selected course
+  // ------------------------------------------------------
+  async function refreshSheetsDropdown(selectedCourse) {
+    if (!selectedCourse) return;
+    const { term, section } = selectedCourse;
+  
+    // Get all signup sheets under this course
+    const sheets = await apiRequest(`/api/signups?term=${term}&section=${section}`);
+  
+    // Update every dropdown that lists signup sheets
+    document.querySelectorAll(".sheet-select").forEach((sel) => {
+      clearElement(sel);
+      const def = document.createElement("option");
+      def.textContent = "-- Select Sheet --";
+      def.value = "";
+      sel.appendChild(def);
+  
+      // Add each sheet with its name and ID
+      (sheets || []).forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.name} — ID:${s.id}`;
+        sel.appendChild(opt);
+      });
+    });
+  }
+  
+  // ------------------------------------------------------
+  // Refresh slot dropdowns
+  // ------------------------------------------------------
+  // This function supports two modes:
+  //  1️⃣ With a specific signupID → loads slots for that sheet only.
+  //  2️⃣ Without signupID → loads every slot from all sheets/courses.
+  async function refreshSlotsDropdown(signupID = null) {
+    const slotSelects = document.querySelectorAll(".slot-select");
+  
+    // Clear all dropdowns first
+    for (const sel of slotSelects) {
+      clearElement(sel);
+      const def = document.createElement("option");
+      def.textContent = "-- Select Slot --";
+      def.value = "";
+      sel.appendChild(def);
+    }
+  
+    // Case 1: specific signup sheet selected
+    if (signupID) {
+      const slots = await apiRequest(`/api/slots?signupID=${signupID}`);
+      (slots || []).forEach((sl) => {
+        slotSelects.forEach((sel) => {
+          const opt = document.createElement("option");
+          opt.value = sl.id;
+          opt.textContent = `Slot ${sl.id} — ${sl.start} (${sl.duration} min)`;
+          sel.appendChild(opt);
+        });
+      });
+      return; // End here since this mode only handles one sheet
+    }
+  
+    // Case 2: No signupID → load all slots from every course/sheet
+    const courses = await apiRequest("/api/courses");
+    for (const c of courses) {
+      const sheets = await apiRequest(`/api/signups?term=${c.term}&section=${c.section}`);
+      for (const s of sheets) {
+        const slots = await apiRequest(`/api/slots?signupID=${s.id}`);
+        (slots || []).forEach((sl) => {
+          slotSelects.forEach((sel) => {
+            const opt = document.createElement("option");
+            opt.value = sl.id;
+            opt.textContent = `${c.name} → ${s.name} → Slot ${sl.id} (${sl.start})`;
+            sel.appendChild(opt);
+          });
+        });
+      }
+    }
+  }
+  
+  // ------------------------------------------------------
+  // Universal refresh router
+  // ------------------------------------------------------
+  // This helper function decides what to refresh based on the type
+  // of action performed (e.g. after creating a course or deleting a slot).
+  // It keeps the dropdowns synchronized across the entire front-end.
+  async function refreshAfter(action, ctx = {}) {
+    switch (action) {
+      case "course":
+        await refreshCoursesDropdown();
+        await refreshMembersDropdown(ctx);
+        await refreshSheetsDropdown(ctx);
+        break;
+      case "member":
+        await refreshMembersDropdown(ctx);
+        break;
+      case "sheet":
+        await refreshSheetsDropdown(ctx);
+        break;
+      case "slot":
+        await refreshSlotsDropdown(ctx.signupID);
+        break;
+    }
+  }
+  // ======================================================
+// AUTO-VIEW SIGN-UP SHEETS (AUTO-REFRESH + FILTER)
+// ======================================================
+
+// This function updates the list of signup sheets displayed on screen.
+// It automatically refreshes whenever a course or specific signup sheet is selected.
+async function updateSignupList() {
+    const courseSelect = document.getElementById("signupCourseSelect");
+    const sheetSelect = document.getElementById("viewSheetSelect");
+    const list = document.getElementById("signupList");
+    clearElement(list); // Clear the existing display before re-rendering
+  
+    // Check that a course has been selected from the dropdown
+    if (!courseSelect.value) {
+      list.textContent = "Select a course to view its signup sheets.";
+      return;
+    }
+  
+    // Parse the selected course (term + section) and get its signup sheets from the server
+    const { term, section } = JSON.parse(courseSelect.value);
+    const sheets = await apiRequest(`/api/signups?term=${term}&section=${section}`);
+  
+    // If the course has no signup sheets, show a message instead of leaving the area blank
+    if (!sheets.length) {
+      list.textContent = "No signup sheets found for this course.";
+      return;
+    }
+  
+    // If a specific signup sheet is chosen, only display that one.
+    // Otherwise, display all signup sheets for the selected course.
+    const selectedID = sheetSelect?.value ? parseInt(sheetSelect.value) : null;
+    const filteredSheets = selectedID
+      ? sheets.filter((s) => s.id === selectedID)
+      : sheets;
+  
+    // Display each signup sheet as a card with its details (ID, name, and time range)
+    filteredSheets.forEach((s) => {
+      const div = document.createElement("div");
+      div.className = "courseCard";
+      div.textContent = `ID: ${s.id} — ${s.name} (${s.notBefore} → ${s.notAfter})`;
+      list.appendChild(div);
+    });
+  
+    // Update the sheet dropdown menu so it always reflects the latest data
+    await refreshAfter("sheet", { term, section });
+  }
+  
+  // Automatically refresh the signup sheet list when the course or sheet dropdown changes
+  document.getElementById("signupCourseSelect").addEventListener("change", updateSignupList);
+  document.getElementById("viewSheetSelect").addEventListener("change", updateSignupList);
+  
+  // Helper function to refresh the signup sheet list after a sheet is created or deleted.
+  // Keeps the interface consistent without manual reloads.
+  async function refreshSignupListAfterChange(courseContext) {
+    await refreshAfter("sheet", courseContext);
+    await updateSignupList();
+  }
+  
   // ======================================================
   // COURSES
   // ======================================================
@@ -275,7 +519,7 @@ document.getElementById("createSignupForm").addEventListener("submit", async (e)
     list.appendChild(div);
   });
   
-
+  
   // ======================================================
   // SLOTS
   // ======================================================
@@ -429,7 +673,7 @@ document.getElementById("signupMemberForm").addEventListener("submit", async (e)
     await refreshAfter("slot", { signupID: document.getElementById("slotSheetID").value });
   });
   
-
+  
   // ======================================================
   // GRADING
   // ======================================================
@@ -496,3 +740,39 @@ document.getElementById("signupMemberForm").addEventListener("submit", async (e)
     });
   });
 
+  
+  // ======================================================
+  // TAB SWITCHING
+  // ======================================================
+  document.querySelectorAll(".tab-button").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      document.querySelectorAll(".tab-button").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+  
+      // 🔄 Refresh dropdowns when switching tabs
+      await refreshCoursesDropdown();
+  
+      // If course dropdowns exist in this tab, refresh their linked ones
+      const activeTab = btn.dataset.tab;
+      if (activeTab === "members") await refreshMembersDropdown(null);
+      if (activeTab === "signups") await refreshSheetsDropdown(null);
+      if (activeTab === "grading") await refreshSlotsDropdown(null);
+    });
+  });
+  
+  
+ // ======================================================
+// INIT (Auto Refresh Everything on Page Load)
+// ======================================================
+window.addEventListener("DOMContentLoaded", async () => {
+    await loadCourses(); // show all courses
+    await refreshCoursesDropdown(); // populate course dropdowns
+  
+    // Also refresh all other dropdowns once so they don't show empty
+    await refreshMembersDropdown(null);
+    await refreshSheetsDropdown(null);
+    await refreshSlotsDropdown(null);
+  });
+  
