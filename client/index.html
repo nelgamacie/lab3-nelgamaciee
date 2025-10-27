@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+<head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SE3316 – Course & Signup Manager</title>
   <link rel="stylesheet" href="style.css" />
-  </head>
-  <body>
+</head>
+<body>
 <header>
   <h1>SE3316 Course, Member & Sign-up Manager</h1>
   <p>Lab 3 — REST API + Front-End (by Nour Mohamed)</p>
@@ -188,6 +188,40 @@
       <button type="submit" class="danger">❌ Remove Sign-up</button>
     </form>
   </section>
+
+  <!-- ==================== GRADING ==================== -->
+  <section id="grading" class="tab-content">
+    <h2>Grading</h2>
+
+    <!-- Select Course (for context) -->
+    <div class="form-grid">
+      <label for="gradeCourseSelect">Select Course:</label>
+      <select id="gradeCourseSelect" class="course-select"></select>
+    </div>
+
+    <form id="enterGradeForm" class="form-grid">
+      <label for="gradeSheetID">Sign-up Sheet:</label>
+      <select id="gradeSheetID" class="sheet-select" required></select>
+      <label for="gradeMemberID">Member:</label>
+      <select id="gradeMemberID" class="member-select" required></select>
+      <label for="gradeValue">Grade (0–999):</label>
+      <input type="number" id="gradeValue" min="0" max="999" required />
+      <label for="gradeComment">Comment:</label>
+      <textarea id="gradeComment" maxlength="500" placeholder="Feedback..." rows="3"></textarea>
+      <button type="submit">💾 Save Grade</button>
+    </form>
+
+    <div id="gradeResult"></div>
+    <hr />
+
+    <h3>View Grades by Slot</h3>
+    <form id="viewGradesForm" class="form-grid">
+      <label for="gradeSlotID">Slot:</label>
+      <select id="gradeSlotID" class="slot-select" required></select>
+      <button type="submit">📋 View Grades</button>
+    </form>
+
+    <div id="gradeList"></div>
   </section>
 </main>
 
@@ -196,5 +230,5 @@
 </footer>
 
 <script src="script.js"></script>
-  </body>
+</body>
 </html>
