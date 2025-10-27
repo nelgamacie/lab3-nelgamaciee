@@ -1,0 +1,83 @@
+commit b7c068d4d7233b400eee9753343c8436ce4087f6
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:58:07 2025 -0400
+
+    add universal helper and auto-refresh utilities for API and UI synchronization
+
+commit 3b32e8795413b317a183cc3e40240ba8b36954ed
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:53:26 2025 -0400
+
+    finalize member enrollment and grading system for signup slots
+
+commit d592ddf1c49b1196a3784655f1cade40d54b6ac4
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:50:33 2025 -0400
+
+    implement member sign-up/removal and grading management endpoints
+
+commit 62b53205c7e3c41dc1d62cc4e52fa89efdc12473
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:47:45 2025 -0400
+
+    implement grade entry and viewing interface with course, sheet, and slot integration
+
+commit 937c56e0ffb30cc268ea674ecb484caece094451
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:38:06 2025 -0400
+
+    styling updates: front-end design with blue theme, responsive layout, and improved component styling
+
+commit 73b6af1efa8285aabdcd41fb58eb72a6a89c5ca7
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:36:51 2025 -0400
+
+    implement full slot management for sign-up sheets including CRUD operations, validation, and member assignment
+
+commit 261f1dc4986fb0ed8414db3b94e3c4e1f6a40b50
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:31:41 2025 -0400
+
+    add front-end forms and backend API routes for sign-up sheet creation, viewing, and deletion
+
+commit 9bbb0a88b649127c46a04c92a366d9be64d9bd0c
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:27:40 2025 -0400
+
+    implement member management (add, delete, and display members per course)
+
+commit 5eff1dbe343ec1aeb5bedc03907ecc2b3c9d438c
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:22:13 2025 -0400
+
+    Courses management: connect front-end forms with API endpoints for create/list/delete functionality
+
+commit f727e35ef296176f9ecd233c2a04410b98e27d5a
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:14:21 2025 -0400
+
+    remove uneeded file
+
+commit ca09b43d6fb9ac997a7ca1e9a31036f05983ef8d
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:13:39 2025 -0400
+
+    chore: update package.json with project info and dependency versions
+
+commit a942ede92adecf03e27362f30f6e807608c3e30a
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Sun Oct 26 20:12:18 2025 -0400
+
+    chore: add updated package-lock.json to lock dependency versions
+
+commit 37ce10a10848da1a62d7b4efad0cdd4a4833f1ff
+Author: Nour Mohamed <nmoha8@uwo.ca>
+Date:   Fri Oct 24 17:08:31 2025 -0400
+
+    Initial version
+
+commit 37549ee2102f2dfe7edbaab3522b6e2ec8c8a718
+Author: github-classroom[bot] <66690702+github-classroom[bot]@users.noreply.github.com>
+Date:   Tue Oct 7 16:34:12 2025 +0000
+
+    Initial commit
