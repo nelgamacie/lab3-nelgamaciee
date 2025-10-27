@@ -197,3 +197,81 @@ document.getElementById("addMemberForm").addEventListener("submit", async (e) =>
     document.getElementById("viewMembersBtn").click();
   });  
   
+  // ======================================================
+// SIGN-UP SHEETS
+// ======================================================
+
+// Handle creating a new signup sheet
+document.getElementById("createSignupForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // Prevents the default page reload behavior
+  
+    // Gather all input values from the signup sheet creation form
+    const body = {
+      term: document.getElementById("sheetTerm").value,
+      section: document.getElementById("sheetSection").value || 1, // Default section = 1 if empty
+      name: sanitizeInput(document.getElementById("sheetName").value),
+      notBefore: document.getElementById("sheetBefore").value,
+      notAfter: document.getElementById("sheetAfter").value,
+    };
+  
+    // Send POST request to create a new signup sheet on the backend
+    const res = await apiRequest("/api/signup", "POST", body);
+  
+    // Display server response (either success or error)
+    alert(res.error || res.message);
+  
+    // Refresh the sheet dropdowns and displays to show the new sheet if successful
+    if (!res.error) await refreshAfter("sheet", { term: body.term, section: body.section });
+  });
+  
+  
+  // Handle deleting an existing signup sheet
+  document.getElementById("deleteSignupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+  
+    // Read the sheet ID from the delete form
+    const id = document.getElementById("deleteSheetID").value;
+  
+    // Send DELETE request to backend
+    const res = await apiRequest("/api/signup", "DELETE", { id });
+  
+    // Show confirmation or error message
+    alert(res.message || res.error);
+  
+    // Refresh dropdowns and lists after deletion
+    await refreshAfter("sheet");
+  });
+  
+  
+  // Handle viewing a specific signup sheet and displaying its details
+  document.getElementById("viewSignupForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+  
+    const select = document.getElementById("viewSheetSelect");
+    const id = select.value;
+  
+    // Ensure a signup sheet is selected
+    if (!id) return alert("Please select a sign-up sheet.");
+  
+    // Retrieve all signup sheets for the hardcoded course (Term 1259, Section 1)
+    // In a full version, this could dynamically use the selected course.
+    const sheets = await apiRequest(`/api/signups?term=1259&section=1`);
+    const sheet = sheets.find((s) => s.id === parseInt(id));
+  
+    // Clear existing displayed sheets
+    const list = document.getElementById("signupList");
+    clearElement(list);
+  
+    // Handle case where no data is found for the given ID
+    if (!sheet) {
+      list.textContent = "No data found for that sheet.";
+      return;
+    }
+  
+    // Create a visual card showing the signup sheet's information
+    const div = document.createElement("div");
+    div.className = "courseCard";
+    div.textContent = `ID: ${sheet.id} — ${sheet.name} (${sheet.notBefore} → ${sheet.notAfter})`;
+    list.appendChild(div);
+  });
+  

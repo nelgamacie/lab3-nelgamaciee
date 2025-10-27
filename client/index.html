@@ -83,6 +83,49 @@
 
   <div id="memberList"></div>
 </section>
+
+
+  <!-- ==================== SIGN-UP SHEETS ==================== -->
+  <section id="signups" class="tab-content">
+    <h2>Sign-up Sheets</h2>
+
+    <!-- Select Course (for context) -->
+    <div class="form-grid">
+      <label for="signupCourseSelect">Select Course:</label>
+      <select id="signupCourseSelect" class="course-select"></select>
+    </div>
+
+    <!-- Create Sheet -->
+    <form id="createSignupForm" class="form-grid">
+      <label for="sheetTerm">Term:</label>
+      <input type="number" id="sheetTerm" placeholder="1259" required />
+      <label for="sheetSection">Section:</label>
+      <input type="number" id="sheetSection" placeholder="1" />
+      <label for="sheetName">Assignment:</label>
+      <input type="text" id="sheetName" placeholder="Lab Demo" maxlength="100" required />
+      <label for="sheetBefore">Not Before:</label>
+      <input type="datetime-local" id="sheetBefore" required />
+      <label for="sheetAfter">Not After:</label>
+      <input type="datetime-local" id="sheetAfter" required />
+      <button type="submit">➕ Create Sign-up Sheet</button>
+    </form>
+
+    <!-- Delete Sheet -->
+    <form id="deleteSignupForm" class="form-grid">
+      <label for="deleteSheetID">Sign-up Sheet:</label>
+      <select id="deleteSheetID" class="sheet-select" required></select>
+      <button type="submit" class="danger">🗑️ Delete Sign-up Sheet</button>
+    </form>
+
+    <!-- View Sheets -->
+<form id="viewSignupForm" class="form-grid">
+  <label for="viewSheetSelect">Select Sign-up Sheet:</label>
+  <select id="viewSheetSelect" class="sheet-select" required></select>
+  <button type="submit">📋 View Sign-up Sheet</button>
+</form>
+
+    <div id="signupList"></div>
+    <hr />
   </section>
 </main>
 

@@ -163,4 +163,74 @@ app.delete("/api/members", async (req, res) => {
   // Send back how many members were removed
   res.json({ success: true, message: `${before - course.members.length} deleted.` });
 });
+
+// ------------------------------------------------------
+// 2️⃣ SIGN-UP SHEETS & SLOTS
+// ------------------------------------------------------
+
+// Create a new sign-up sheet for a specific course
+app.post("/api/signup", async (req, res) => {
+    // Extract and sanitize input data
+    const { term, section } = req.body;
+    const name = sanitizeText(req.body.name, 100);
+    const notBefore = sanitizeText(req.body.notBefore);
+    const notAfter = sanitizeText(req.body.notAfter);
+  
+    // Validate required fields
+    if (!term || !name || !notBefore || !notAfter)
+      return res.status(400).json({ error: "Missing parameters." });
+  
+    // Load stored data and find the correct course
+    const data = await loadAppData();
+    const course = data.courses.find(
+      (c) => c.term === parseInt(term) && c.section === parseInt(section)
+    );
+    if (!course) return res.status(404).json({ error: "Course not found." });
+  
+    // Create a new sign-up sheet object inside the selected course
+    course.signups = course.signups || [];
+    const newID = course.signups.length
+      ? Math.max(...course.signups.map((s) => s.id)) + 1
+      : 1;
+    const newSheet = { id: newID, name, notBefore, notAfter, slots: [] };
+  
+    // Add it to the course and save data
+    course.signups.push(newSheet);
+    await saveAppData(data);
+  
+    // Return success message with the new sheet details
+    res.json({ success: true, message: "Signup sheet created.", sheet: newSheet });
+  });
+  
+  // Get all sign-up sheets for a specific course
+  app.get("/api/signups", async (req, res) => {
+    const term = parseInt(req.query.term);
+    const section = parseInt(req.query.section);
+  
+    const data = await loadAppData();
+    const course = data.courses.find(
+      (c) => c.term === term && c.section === section
+    );
+  
+    // Return all signup sheets for that course, or empty array if none exist
+    res.json(course?.signups || []);
+  });
+  
+  // Delete a sign-up sheet by its ID
+  app.delete("/api/signup", async (req, res) => {
+    const id = sanitizeNumber(req.body.id);
+    const data = await loadAppData();
+  
+    // Loop through all courses to find the sheet
+    for (const c of data.courses) {
+      const idx = c.signups?.findIndex((s) => s.id === id);
+      if (idx > -1) {
+        const deleted = c.signups.splice(idx, 1);
+        await saveAppData(data);
+        return res.json({ success: true, message: `Deleted '${deleted[0].name}'.` });
+      }
+    }
+    res.status(404).json({ error: "Signup sheet not found." });
+  });
+  
 });
