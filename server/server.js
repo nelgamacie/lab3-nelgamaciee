@@ -233,4 +233,98 @@ app.post("/api/signup", async (req, res) => {
     res.status(404).json({ error: "Signup sheet not found." });
   });
   
+  
+  // ------------------------------
+  // SLOT MANAGEMENT
+  // ------------------------------
+  
+  // Create time slots for a specific sign-up sheet
+  app.post("/api/slots", async (req, res) => {
+    const signupID = sanitizeNumber(req.body.signupID);
+    const start = sanitizeText(req.body.start);
+    const duration = sanitizeNumber(req.body.duration, 1, 240);
+    const numSlots = sanitizeNumber(req.body.numSlots, 1, 99);
+    const maxMembers = sanitizeNumber(req.body.maxMembers, 1, 99);
+  
+    // Ensure all inputs are valid before proceeding
+    if (!signupID || !start || !duration || !numSlots || !maxMembers)
+      return res.status(400).json({ error: "Missing parameters." });
+  
+    const data = await loadAppData();
+  
+    // Find the matching signup sheet by ID
+    for (const c of data.courses) {
+      const sheet = (c.signups || []).find((s) => s.id === signupID);
+      if (sheet) {
+        // Determine base slot ID so IDs stay unique
+        const baseID = sheet.slots.length
+          ? Math.max(...sheet.slots.map((sl) => sl.id)) + 1
+          : 1;
+  
+        // Create all requested slots in one go
+        const newSlots = [];
+        for (let i = 0; i < numSlots; i++) {
+          newSlots.push({
+            id: baseID + i,
+            start,
+            duration,
+            maxMembers,
+            members: [],
+          });
+        }
+  
+        // Save new slots under this signup sheet
+        sheet.slots.push(...newSlots);
+        await saveAppData(data);
+  
+        return res.json({ success: true, message: `${numSlots} slots added.`, slots: newSlots });
+      }
+    }
+    res.status(404).json({ error: "Signup sheet not found." });
+  });
+  
+  // Retrieve all slots for a specific sign-up sheet
+  app.get("/api/slots", async (req, res) => {
+    const signupID = sanitizeNumber(req.query.signupID);
+    const data = await loadAppData();
+  
+    // Look through all courses and find the signup sheet
+    for (const c of data.courses) {
+      const sheet = (c.signups || []).find((s) => s.id === signupID);
+      if (sheet) return res.json(sheet.slots || []);
+    }
+  
+    res.status(404).json({ error: "Signup sheet not found." });
+  });
+  
+  
+  // ------------------------------
+  // SLOT MODIFICATION
+  // ------------------------------
+  
+  // Edit an existing slot’s details (like duration, time, or max members)
+  app.put("/api/slot", async (req, res) => {
+    const id = sanitizeNumber(req.body.id);
+    const updates = req.body.updates || {};
+    const data = await loadAppData();
+  
+    // Loop through all courses and their signup sheets
+    for (const c of data.courses) {
+      for (const s of c.signups || []) {
+        const slot = (s.slots || []).find((sl) => sl.id === id);
+        if (slot) {
+          // If slot already has members, warn instead of modifying
+          if (slot.members.length > 0)
+            return res.json({ warning: "Slot already has members.", members: slot.members });
+  
+          // Apply changes to slot (only allowed fields)
+          Object.assign(slot, updates);
+          await saveAppData(data);
+          return res.json({ success: true, message: "Slot updated.", slot });
+        }
+      }
+    }
+    res.status(404).json({ error: "Slot not found." });
+  });
+  
 });

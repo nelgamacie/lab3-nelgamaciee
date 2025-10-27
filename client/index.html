@@ -126,6 +126,68 @@
 
     <div id="signupList"></div>
     <hr />
+
+    <!-- Add Slots -->
+    <h3>Add Slots</h3>
+    <form id="addSlotForm" class="form-grid">
+      <label for="slotSheetID">Sign-up Sheet:</label>
+      <select id="slotSheetID" class="sheet-select" required></select>
+      <label for="slotStart">Start:</label>
+      <input type="datetime-local" id="slotStart" required />
+      <label for="slotDuration">Duration (min):</label>
+      <input type="number" id="slotDuration" placeholder="30" required />
+      <label for="slotNum">Number of Slots:</label>
+      <input type="number" id="slotNum" placeholder="3" required />
+      <label for="slotMax">Max Members:</label>
+      <input type="number" id="slotMax" placeholder="2" required />
+      <button type="submit">➕ Add Slots</button>
+    </form>
+
+    <!-- View Slots -->
+    <form id="viewSlotsForm" class="form-grid">
+      <label for="viewSlotSheet">Sign-up Sheet:</label>
+      <select id="viewSlotSheet" class="sheet-select" required></select>
+      <button type="submit">📋 View Slots</button>
+    </form>
+
+    <div id="slotList"></div>
+    <hr />
+
+    <!-- Modify Slot -->
+    <h3>Modify Slot</h3>
+    <form id="modifySlotForm" class="form-grid">
+      <label for="modSlotID">Slot:</label>
+      <select id="modSlotID" class="slot-select" required></select>
+      <label for="modDuration">New Duration (min):</label>
+      <input type="number" id="modDuration" placeholder="30" />
+      <label for="modMax">New Max Members:</label>
+      <input type="number" id="modMax" placeholder="2" />
+      <label for="modStart">New Start Time:</label>
+      <input type="datetime-local" id="modStart" />
+      <button type="submit">✏️ Modify Slot</button>
+    </form>
+    <hr />
+
+    <!-- Sign-up -->
+    <h3>Sign Up / Remove</h3>
+    <form id="signupMemberForm" class="form-grid">
+      <label for="signupSheetID">Sign-up Sheet:</label>
+      <select id="signupSheetID" class="sheet-select" required></select>
+      <label for="signupSlotID">Slot:</label>
+      <select id="signupSlotID" class="slot-select" required></select>
+      <label for="signupMemberID">Member:</label>
+      <select id="signupMemberID" class="member-select" required></select>
+      <button type="submit">📝 Sign Up</button>
+    </form>
+
+    <form id="removeSignupForm" class="form-grid">
+      <label for="removeSheetID">Sign-up Sheet:</label>
+      <select id="removeSheetID" class="sheet-select" required></select>
+      <label for="removeMemberID">Member:</label>
+      <select id="removeMemberID" class="member-select" required></select>
+      <button type="submit" class="danger">❌ Remove Sign-up</button>
+    </form>
+  </section>
   </section>
 </main>
 

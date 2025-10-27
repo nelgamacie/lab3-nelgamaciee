@@ -275,3 +275,157 @@ document.getElementById("createSignupForm").addEventListener("submit", async (e)
     list.appendChild(div);
   });
   
+
+  // ======================================================
+  // SLOTS
+  // ======================================================
+  
+  // Handle creating time slots under a specific signup sheet
+  document.getElementById("addSlotForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // Prevents page reload
+  
+    // Gather all slot parameters from form inputs
+    const body = {
+      signupID: document.getElementById("slotSheetID").value,
+      start: document.getElementById("slotStart").value,
+      duration: document.getElementById("slotDuration").value,
+      numSlots: document.getElementById("slotNum").value,
+      maxMembers: document.getElementById("slotMax").value,
+    };
+  
+    // Send POST request to backend to create slots
+    const res = await apiRequest("/api/slots", "POST", body);
+  
+    // Show the backend response message
+    alert(res.message || res.error);
+  
+    // Refresh dropdowns and lists to reflect the new slots
+    await refreshAfter("slot", { signupID: body.signupID });
+  });
+  
+  
+  // Handle viewing all slots for a specific signup sheet
+  document.getElementById("viewSlotsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+  
+    // Read the signup sheet ID to view its slots
+    const id = document.getElementById("viewSlotSheet").value;
+  
+    // Request all slots for that signup sheet from backend
+    const slots = await apiRequest(`/api/slots?signupID=${id}`);
+  
+    // Clear existing slot display list
+    const list = document.getElementById("slotList");
+    clearElement(list);
+  
+    // Handle case where no slots exist for this sheet
+    if (!slots.length) {
+      list.textContent = "No slots found.";
+      return;
+    }
+  
+    // For each slot, create a visual card with its information
+    slots.forEach((sl) => {
+      const div = document.createElement("div");
+      div.className = "memberCard";
+      div.textContent = `Slot ${sl.id}: ${sl.start} (${sl.duration} min, max ${sl.maxMembers}) - Members: ${
+        sl.members?.length || 0
+      }`;
+      list.appendChild(div);
+    });
+  });
+  
+  // ======================================================
+// SIGN-UP / REMOVE
+// ======================================================
+
+// Handle signing up a member for a specific slot in a signup sheet
+document.getElementById("signupMemberForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // Prevent page reload on form submission
+  
+    // Collect form input values to send to backend
+    const body = {
+      signupID: document.getElementById("signupSheetID").value,
+      slotID: document.getElementById("signupSlotID").value,
+      memberID: document.getElementById("signupMemberID").value,
+    };
+  
+    // Send POST request to backend to sign up a member
+    const res = await apiRequest("/api/signup/member", "POST", body);
+  
+    // Show success or error message from backend
+    alert(res.error || `✅ ${body.memberID} signed up for Sheet ${body.signupID}, Slot ${body.slotID}`);
+  
+    // Refresh the slot dropdown and lists to show the updated data
+    await refreshAfter("slot", { signupID: body.signupID });
+  });
+  
+  
+  // Handle removing a member from a signup sheet slot
+  document.getElementById("removeSignupForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // Prevent form reload
+  
+    // Gather input data for member removal
+    const body = {
+      signupID: document.getElementById("removeSheetID").value,
+      memberID: document.getElementById("removeMemberID").value,
+    };
+  
+    // Send DELETE request to backend to remove member from that sheet
+    const res = await apiRequest("/api/signup/member", "DELETE", body);
+  
+    // Display confirmation or error to the user
+    alert(res.error || `❌ ${body.memberID} removed from Sheet ${body.signupID}`);
+  
+    // Refresh the slot dropdowns so the UI reflects updated data
+    await refreshAfter("slot", { signupID: body.signupID });
+  });
+  
+  
+  // ======================================================
+  // MODIFY SLOT
+  // ======================================================
+  
+  // Handle modifying slot details such as duration, max members, or start time
+  document.getElementById("modifySlotForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); // ✅ Prevent page reload when form is submitted
+  
+    // Read and parse form inputs
+    const id = parseInt(document.getElementById("modSlotID").value);
+    const duration = parseInt(document.getElementById("modDuration").value);
+    const maxMembers = parseInt(document.getElementById("modMax").value);
+    const start = document.getElementById("modStart").value;
+  
+    // Ensure a valid slot is selected
+    if (!id) return alert("Please select a slot to modify.");
+  
+    // Build an updates object only for provided fields
+    const updates = {};
+    if (!isNaN(duration) && duration > 0) updates.duration = duration;
+    if (!isNaN(maxMembers) && maxMembers > 0) updates.maxMembers = maxMembers;
+    if (start) updates.start = start;
+  
+    // Require at least one field to update
+    if (Object.keys(updates).length === 0)
+      return alert("Please provide at least one field to update.");
+  
+    // Send PUT request to backend with slot ID and updates
+    const res = await apiRequest("/api/slot", "PUT", { id, updates });
+  
+    // Handle different response cases (error, warning, success)
+    if (res.error) {
+      alert(`❌ ${res.error}`);
+    } else if (res.warning) {
+      // If slot already has members, display their IDs as a warning
+      const memberList = res.members
+        ? res.members.map(m => (typeof m === "object" ? m.id : m)).join(", ")
+        : "None";
+      alert(`⚠️ ${res.warning}\nMembers: ${memberList}`);
+    } else {
+      alert(`✅ Slot ${id} updated successfully.`);
+    }
+  
+    // Refresh the slot dropdown to show the latest data
+    await refreshAfter("slot", { signupID: document.getElementById("slotSheetID").value });
+  });
+  
