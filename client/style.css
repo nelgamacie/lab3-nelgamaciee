@@ -1,0 +1,299 @@
+/* =========================================================
+   GLOBAL THEME & LAYOUT
+========================================================= */
+:root {
+    --blue-primary: #0052cc;
+    --blue-accent: #007bff;
+    --blue-light: #e6f0ff;
+    --blue-bg: #f3f6fb;
+    --white: #fff;
+    --success: #2e7d32;
+    --error: #c62828;
+    --warning: #ef6c00;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.12);
+    --radius: 12px;
+    --font-main: "Inter", "Segoe UI", "Roboto", sans-serif;
+  }
+  
+  body {
+    font-family: var(--font-main);
+    background: var(--blue-bg);
+    color: #222;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  /* =========================================================
+     HEADER
+  ========================================================= */
+  header {
+    background: linear-gradient(135deg, var(--blue-primary), var(--blue-accent));
+    color: var(--white);
+    text-align: center;
+    padding: 1.6rem 1rem;
+    box-shadow: var(--shadow-md);
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+  }
+  header h1 {
+    font-size: 1.9rem;
+    margin: 0.2em 0;
+    letter-spacing: 0.5px;
+  }
+  header p {
+    font-size: 1rem;
+    opacity: 0.9;
+    margin: 0;
+  }
+  
+  /* =========================================================
+     MAIN CONTAINER
+  ========================================================= */
+  main {
+    flex: 1;
+    max-width: 1100px;
+    width: 100%;
+    margin: 2rem auto;
+    padding: 0 1.2rem;
+  }
+  
+  /* =========================================================
+     TAB NAVIGATION
+  ========================================================= */
+  .tab-container {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+  }
+  
+  .tab-button {
+    background: var(--white);
+    border: 1px solid #d8e0f0;
+    padding: 12px 22px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--blue-primary);
+    border-radius: var(--radius);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+  }
+  .tab-button:hover {
+    background: var(--blue-light);
+    transform: translateY(-2px);
+  }
+  .tab-button.active {
+    background: var(--blue-primary);
+    color: var(--white);
+    border: none;
+    box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
+  }
+  
+  /* =========================================================
+     TAB CONTENT
+  ========================================================= */
+  .tab-content {
+    display: none;
+    background: var(--white);
+    padding: 2rem 2rem 2.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    animation: fadeIn 0.4s ease;
+  }
+  .tab-content.active {
+    display: block;
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* =========================================================
+     HEADINGS
+  ========================================================= */
+  h2 {
+    color: var(--blue-primary);
+    font-size: 1.5rem;
+    border-bottom: 3px solid var(--blue-light);
+    padding-bottom: 6px;
+    margin-bottom: 1.2rem;
+  }
+  h3 {
+    color: var(--blue-primary);
+    font-size: 1.2rem;
+    margin-top: 1.8rem;
+    margin-bottom: 0.8rem;
+  }
+  
+  /* =========================================================
+     FORMS
+  ========================================================= */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 180px 1fr;
+    gap: 10px 16px;
+    align-items: center;
+    margin-bottom: 1.2rem;
+    padding: 1rem 1rem;
+    background: #fafbff;
+    border-radius: var(--radius);
+    border: 1px solid #e2e6ef;
+    box-shadow: var(--shadow-sm);
+  }
+  
+  label {
+    font-weight: 600;
+    color: #333;
+  }
+  
+  input,
+  select,
+  textarea {
+    font-size: 0.95rem;
+    padding: 10px 12px;
+    border: 1px solid #c9d3e5;
+    border-radius: 8px;
+    width: 100%;
+    background: var(--white);
+    transition: all 0.2s ease;
+  }
+  
+  input:focus,
+  select:focus,
+  textarea:focus {
+    border-color: var(--blue-accent);
+    box-shadow: 0 0 6px rgba(0, 123, 255, 0.25);
+    outline: none;
+  }
+  
+  textarea {
+    resize: vertical;
+    min-height: 60px;
+  }
+  
+  button {
+    grid-column: 1 / span 2;
+    background: var(--blue-primary);
+    color: var(--white);
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  button:hover {
+    background: var(--blue-accent);
+    transform: translateY(-1px);
+  }
+  button:active {
+    transform: translateY(0);
+  }
+  button.danger {
+    background: var(--error);
+  }
+  button.danger:hover {
+    background: #d32f2f;
+  }
+  
+  /* =========================================================
+     CARDS & LISTS
+  ========================================================= */
+  .courseCard,
+  .memberCard {
+    background: var(--white);
+    border: 1px solid #e0e6f0;
+    border-left: 5px solid var(--blue-accent);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin: 0.5rem 0;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+  }
+  .courseCard:hover,
+  .memberCard:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+    background: #f8fbff;
+  }
+  
+  .slot-members {
+    background: var(--blue-light);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 0.85rem;
+    margin-top: 8px;
+  }
+  
+  /* =========================================================
+     STATUS TAGS
+  ========================================================= */
+  .success,
+  .error,
+  .warning {
+    display: inline-block;
+    font-weight: 600;
+    border-radius: 12px;
+    padding: 5px 10px;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+  }
+  .success {
+    background: rgba(46, 125, 50, 0.1);
+    color: var(--success);
+    border: 1px solid var(--success);
+  }
+  .error {
+    background: rgba(198, 40, 40, 0.1);
+    color: var(--error);
+    border: 1px solid var(--error);
+  }
+  .warning {
+    background: rgba(239, 108, 0, 0.1);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+  }
+  
+  /* =========================================================
+     FOOTER
+  ========================================================= */
+  footer {
+    text-align: center;
+    padding: 1.2rem;
+    background: linear-gradient(135deg, var(--blue-primary), var(--blue-accent));
+    color: var(--white);
+    font-size: 0.9rem;
+    letter-spacing: 0.3px;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+  }
+  
+  /* =========================================================
+     RESPONSIVE DESIGN
+  ========================================================= */
+  @media (max-width: 800px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+    button {
+      grid-column: auto;
+      width: 100%;
+    }
+    .tab-button {
+      flex: 1 1 45%;
+      font-size: 0.9rem;
+    }
+  }
+  
