@@ -14,13 +14,12 @@ function App() {
   return (
     <Router>
       <Routes>
-
         {/* Unauthenticated routes */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/first-login" element={<FirstLoginPage />} />
 
-        {/* Protected routes */}
+        {/* TA */}
         <Route
           path="/ta"
           element={
@@ -30,6 +29,7 @@ function App() {
           }
         />
 
+        {/* Student */}
         <Route
           path="/student"
           element={
@@ -39,6 +39,7 @@ function App() {
           }
         />
 
+        {/* Admin */}
         <Route
           path="/admin"
           element={
@@ -47,7 +48,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
       </Routes>
     </Router>
   );
