@@ -1,7 +1,6 @@
 const { readJson, writeJson } = require("server/utils/fileDb.js");
 const bcrypt = require("bcrypt");
 
-// JSON file used to store user records
 const FILE = "users.json";
 
 // -----------------------------------------------------------------------------
@@ -39,11 +38,11 @@ async function createUser({ username, password, role, firstLogin = true }) {
   const hashed = await bcrypt.hash(password, 10);
 
   const newUser = {
-    id: Date.now(),          // simple unique user identifier
+    id: Date.now(),
     username,
-    password: hashed,        // store only hashed passwords
+    password: hashed,
     role,
-    firstLogin               // required for mandatory first password change
+    firstLogin
   };
 
   users.push(newUser);
@@ -54,21 +53,59 @@ async function createUser({ username, password, role, firstLogin = true }) {
 
 // -----------------------------------------------------------------------------
 // updateUser(updatedUser)
-// Replaces a user record in users.json with updated information.
-// Commonly used for password changes and first-login flag updates.
+// Replaces a user record in users.json with updated information
 // -----------------------------------------------------------------------------
 function updateUser(updatedUser) {
   const users = getAllUsers();
   const index = users.findIndex(u => u.id === updatedUser.id);
+
   if (index !== -1) {
     users[index] = updatedUser;
     saveUsers(users);
   }
 }
 
+// -----------------------------------------------------------------------------
+// updatePassword(username, newPassword, forceFirstLogin)
+// Hashes and updates a user's password.
+// If forceFirstLogin === true, sets firstLogin flag.
+// Used by Admin to reset passwords.
+// -----------------------------------------------------------------------------
+async function updatePassword(username, newPassword, forceFirstLogin = false) {
+  const users = getAllUsers();
+  const user = users.find(u => u.username === username);
+  if (!user) return null;
+
+  const hashed = await bcrypt.hash(newPassword, 10);
+  user.password = hashed;
+
+  if (forceFirstLogin) {
+    user.firstLogin = true;
+  }
+
+  saveUsers(users);
+  return user;
+}
+
+// -----------------------------------------------------------------------------
+// setRole(username, newRole)
+// Allows Admin to promote/demote TA <-> Student.
+// -----------------------------------------------------------------------------
+function setRole(username, newRole) {
+  const users = getAllUsers();
+  const user = users.find(u => u.username === username);
+  if (!user) return null;
+
+  user.role = newRole;
+  saveUsers(users);
+  return user;
+}
+
 module.exports = {
   getAllUsers,
   findByUsername,
   createUser,
-  updateUser
+  updateUser,
+  updatePassword,
+  setRole
 };
