@@ -22,13 +22,35 @@ const User = require("./models/user");
 app.use(cors());
 app.use(express.json());
 
-// Public (no login needed)
+// -----------------------------------------------------------------------------
+// Public routes (unauthenticated)
+// -----------------------------------------------------------------------------
 app.use("/api/open", require("./routes/open"));
 
-// Authentication routes (login, first-login-change, change-password)
+// -----------------------------------------------------------------------------
+// Authentication routes (login, first login password change, change password)
+// -----------------------------------------------------------------------------
 app.use("/api/auth", require("./routes/auth"));
 
-// Secure TA routes (TA or Admin only)
+// -----------------------------------------------------------------------------
+// Student-only secure routes
+// Requires:
+// - valid JWT
+// - role === "Student"
+// -----------------------------------------------------------------------------
+app.use(
+  "/api/student",
+  require("./middleware/authMiddleware"),
+  require("./middleware/roleMiddleware")("Student"),
+  require("./routes/student")
+);
+
+// -----------------------------------------------------------------------------
+// TA (and Admin) secure routes
+// Requires:
+// - valid JWT
+// - role === "TA" or "Admin"
+// -----------------------------------------------------------------------------
 app.use(
   "/api/secure",
   require("./middleware/authMiddleware"),
@@ -36,7 +58,12 @@ app.use(
   require("./routes/secure")
 );
 
+// -----------------------------------------------------------------------------
 // Admin-only routes
+// Requires:
+// - valid JWT
+// - role === "Admin"
+// -----------------------------------------------------------------------------
 app.use(
   "/api/admin",
   require("./middleware/authMiddleware"),
