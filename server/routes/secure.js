@@ -311,3 +311,222 @@ router.post("/course/:id/members-csv", async (req, res) => {
     });
   });
   
+// -----------------------------------------------------------------------------
+// POST /api/secure/course/:id/sheet
+// Create a signup sheet for a course
+//
+// Required fields:
+// - assignmentName
+// -----------------------------------------------------------------------------
+router.post("/course/:id/sheet", (req, res) => {
+    const courseId = Number(req.params.id);
+    const { assignmentName } = req.body;
+  
+    if (!assignmentName) {
+      return res.status(400).json({ error: "Missing assignmentName" });
+    }
+  
+    const courses = getAllCourses();
+    const sheets = getAllSheets();
+  
+    const course = courses.find(c => c.id === courseId);
+    if (!course) {
+      return res.status(404).json({ error: "Course not found" });
+    }
+  
+    const duplicate = sheets.find(
+      s => s.courseId === courseId && s.assignmentName === assignmentName
+    );
+  
+    if (duplicate) {
+      return res.status(409).json({ error: "Signup sheet already exists" });
+    }
+  
+    const newSheet = {
+      id: Date.now(),
+      courseId,
+      assignmentName
+    };
+  
+    sheets.push(newSheet);
+    saveSheets(sheets);
+  
+    res.json({ message: "Signup sheet created", sheet: newSheet });
+  });
+
+// -----------------------------------------------------------------------------
+// DELETE /api/secure/course/:id/sheet/:sheetId
+// Delete a signup sheet if and only if all slots are empty
+// -----------------------------------------------------------------------------
+router.delete("/course/:id/sheet/:sheetId", (req, res) => {
+    const courseId = Number(req.params.id);
+    const sheetId = Number(req.params.sheetId);
+  
+    const courses = getAllCourses();
+    const sheets = getAllSheets();
+    const slots = getAllSlots();
+  
+    const course = courses.find(c => c.id === courseId);
+    if (!course) {
+      return res.status(404).json({ error: "Course not found" });
+    }
+  
+    const sheet = sheets.find(s => s.id === sheetId);
+    if (!sheet) {
+      return res.status(404).json({ error: "Signup sheet not found" });
+    }
+  
+    const sheetSlots = slots.filter(s => s.sheetId === sheetId);
+    const hasSignups = sheetSlots.some(s => (s.members || []).length > 0);
+  
+    if (hasSignups) {
+      return res.status(409).json({
+        error: "Cannot delete sheet with slots containing signups"
+      });
+    }
+  
+    const updatedSheets = sheets.filter(s => s.id !== sheetId);
+    saveSheets(updatedSheets);
+  
+    res.json({ message: "Signup sheet deleted" });
+  });
+    
+
+// -----------------------------------------------------------------------------
+// POST /api/secure/sheet/:sheetId/slot
+// Add a slot to a signup sheet
+//
+// Required fields:
+// - startTime (ISO string)
+// - endTime (ISO string)
+// - maxMembers (integer > 0)
+// -----------------------------------------------------------------------------
+router.post("/sheet/:sheetId/slot", (req, res) => {
+    const sheetId = Number(req.params.sheetId);
+    const { startTime, endTime, maxMembers } = req.body;
+  
+    if (!startTime || !endTime || !maxMembers) {
+      return res.status(400).json({ error: "Missing slot fields" });
+    }
+  
+    const sheets = getAllSheets();
+    const slots = getAllSlots();
+  
+    const sheet = sheets.find(s => s.id === sheetId);
+    if (!sheet) {
+      return res.status(404).json({ error: "Sheet not found" });
+    }
+  
+    const newStart = new Date(startTime);
+    const newEnd = new Date(endTime);
+  
+    if (newStart >= newEnd) {
+      return res.status(400).json({ error: "Invalid time range" });
+    }
+  
+    // Check overlaps
+    const sheetSlots = slots.filter(s => s.sheetId === sheetId);
+    const overlap = sheetSlots.some(s => {
+      const sStart = new Date(s.startTime);
+      const sEnd = new Date(s.endTime);
+      return newStart < sEnd && newEnd > sStart;
+    });
+  
+    if (overlap) {
+      return res.status(409).json({ error: "Slot overlaps existing slot" });
+    }
+  
+    const newSlot = {
+      id: Date.now(),
+      sheetId,
+      startTime,
+      endTime,
+      maxMembers,
+      members: []
+    };
+  
+    slots.push(newSlot);
+    saveSlots(slots);
+  
+    res.json({ message: "Slot added", slot: newSlot });
+  });
+
+  
+// -----------------------------------------------------------------------------
+// PUT /api/secure/slot/:slotId
+// Modify a slot
+// -----------------------------------------------------------------------------
+router.put("/slot/:slotId", (req, res) => {
+    const slotId = Number(req.params.slotId);
+    const { startTime, endTime, maxMembers } = req.body;
+  
+    const slots = getAllSlots();
+    const sheets = getAllSheets();
+  
+    const slot = slots.find(s => s.id === slotId);
+    if (!slot) {
+      return res.status(404).json({ error: "Slot not found" });
+    }
+  
+    const sheetSlots = slots.filter(s => s.sheetId === slot.sheetId && s.id !== slotId);
+  
+    const newStart = new Date(startTime);
+    const newEnd = new Date(endTime);
+  
+    if (newStart >= newEnd) {
+      return res.status(400).json({ error: "Invalid time range" });
+    }
+  
+    // Check overlaps
+    const overlap = sheetSlots.some(s => {
+      const sStart = new Date(s.startTime);
+      const sEnd = new Date(s.endTime);
+      return newStart < sEnd && newEnd > sStart;
+    });
+  
+    if (overlap) {
+      return res.status(409).json({ error: "Slot overlaps another slot" });
+    }
+  
+    // Check maxMembers constraint
+    if (maxMembers < slot.members.length) {
+      return res.status(409).json({
+        error: "maxMembers cannot be less than current signups"
+      });
+    }
+  
+    slot.startTime = startTime;
+    slot.endTime = endTime;
+    slot.maxMembers = maxMembers;
+  
+    saveSlots(slots);
+  
+    res.json({ message: "Slot updated", slot });
+  });
+
+// -----------------------------------------------------------------------------
+// DELETE /api/secure/slot/:slotId
+// Delete a slot only if it is empty
+// -----------------------------------------------------------------------------
+router.delete("/slot/:slotId", (req, res) => {
+    const slotId = Number(req.params.slotId);
+  
+    const slots = getAllSlots();
+    const slot = slots.find(s => s.id === slotId);
+  
+    if (!slot) {
+      return res.status(404).json({ error: "Slot not found" });
+    }
+  
+    if ((slot.members || []).length > 0) {
+      return res.status(409).json({
+        error: "Cannot delete slot with existing signups"
+      });
+    }
+  
+    const updatedSlots = slots.filter(s => s.id !== slotId);
+    saveSlots(updatedSlots);
+  
+    res.json({ message: "Slot deleted" });
+  });
+  
