@@ -5,7 +5,7 @@ const app = express();
 
 const User = require("./models/user");
 
-// Initialize default admin account
+// Initialize default admin account on server start
 (async () => {
   const admin = User.findByUsername("admin");
   if (!admin) {
@@ -13,7 +13,7 @@ const User = require("./models/user");
       username: "admin",
       password: process.env.ADMIN_DEFAULT_PASSWORD,
       role: "Admin",
-      firstLogin: true,
+      firstLogin: true
     });
     console.log("Default admin user created");
   }
@@ -22,13 +22,21 @@ const User = require("./models/user");
 app.use(cors());
 app.use(express.json());
 
+// Public (no login needed)
 app.use("/api/open", require("./routes/open"));
+
+// Authentication routes (login, first-login-change, change-password)
 app.use("/api/auth", require("./routes/auth"));
+
+// Secure TA routes (TA or Admin only)
 app.use(
   "/api/secure",
   require("./middleware/authMiddleware"),
+  require("./middleware/roleMiddleware")(["TA", "Admin"]),
   require("./routes/secure")
 );
+
+// Admin-only routes
 app.use(
   "/api/admin",
   require("./middleware/authMiddleware"),
