@@ -142,3 +142,172 @@ router.delete("/course/:id", (req, res) => {
 });
 
 module.exports = router;
+
+
+// -----------------------------------------------------------------------------
+// POST /api/secure/course/:id/member
+// Add a SINGLE member (TA creates student accounts manually)
+//
+// Required fields:
+// - firstName
+// - lastName
+// - username
+// - password
+//
+// Failure cases:
+// - username already exists in course
+// -----------------------------------------------------------------------------
+router.post("/course/:id/member", async (req, res) => {
+    const courseId = Number(req.params.id);
+    const { firstName, lastName, username, password } = req.body;
+  
+    if (!firstName || !lastName || !username || !password) {
+      return res.status(400).json({ error: "Missing fields" });
+    }
+  
+    const courses = getAllCourses();
+    const course = courses.find(c => c.id === courseId);
+  
+    if (!course) {
+      return res.status(404).json({ error: "Course not found" });
+    }
+  
+    // Check duplicates only inside this course
+    const exists = course.members.some(m => m.username === username);
+    if (exists) {
+      return res.status(409).json({ error: "User already exists in course" });
+    }
+  
+    // Create user account globally
+    await User.createUser({
+      username,
+      password,
+      role: "Student",
+      firstLogin: true
+    });
+  
+    // Add to course membership list
+    course.members.push({
+      username,
+      firstName,
+      lastName
+    });
+  
+    saveCourses(courses);
+  
+    res.json({ message: "Member added to course" });
+  });
+
+  
+  // -----------------------------------------------------------------------------
+// DELETE /api/secure/course/:id/member/:username
+// Remove a member from a course
+//
+// Failure case:
+// - member has existing signups in any slot of any sheet belonging to this course
+// -----------------------------------------------------------------------------
+router.delete("/course/:id/member/:username", (req, res) => {
+    const courseId = Number(req.params.id);
+    const username = req.params.username;
+  
+    const courses = getAllCourses();
+    const sheets = getAllSheets();
+    const slots = getAllSlots();
+  
+    const course = courses.find(c => c.id === courseId);
+    if (!course) {
+      return res.status(404).json({ error: "Course not found" });
+    }
+  
+    // Check if user has signups in any slot of any sheet for this course
+    const courseSheets = sheets.filter(s => s.courseId === courseId);
+    const courseSheetIds = courseSheets.map(s => s.id);
+  
+    const hasSignup = slots.some(
+      slot =>
+        courseSheetIds.includes(slot.sheetId) &&
+        slot.members &&
+        slot.members.includes(username)
+    );
+  
+    if (hasSignup) {
+      return res.status(409).json({
+        error: "Cannot delete member who has existing slot signups"
+      });
+    }
+  
+    // Remove from course member list
+    course.members = course.members.filter(m => m.username !== username);
+    saveCourses(courses);
+  
+    res.json({ message: "Member removed from course" });
+  });
+
+  // -----------------------------------------------------------------------------
+// POST /api/secure/course/:id/members-csv
+// Add multiple members via CSV:
+// format: "last-name, first-name, user-name, password"
+//
+// Requirements:
+// - Only add members not already in the course
+// - Do NOT overwrite existing users
+// -----------------------------------------------------------------------------
+router.post("/course/:id/members-csv", async (req, res) => {
+    const courseId = Number(req.params.id);
+    const csvText = req.body.csv;
+  
+    if (!csvText) {
+      return res.status(400).json({ error: "CSV content missing" });
+    }
+  
+    const courses = getAllCourses();
+    const course = courses.find(c => c.id === courseId);
+  
+    if (!course) {
+      return res.status(404).json({ error: "Course not found" });
+    }
+  
+    const lines = csvText.split("\n").map(l => l.trim()).filter(l => l.length > 0);
+  
+    let addedCount = 0;
+  
+    for (const line of lines) {
+      const parts = line.split(",").map(s => s.trim());
+      if (parts.length !== 4) {
+        continue;
+      }
+  
+      const [lastName, firstName, username, password] = parts;
+  
+      const existsInCourse = course.members.some(m => m.username === username);
+      if (existsInCourse) {
+        continue;
+      }
+  
+      const existsGlobally = User.findByUsername(username);
+      if (!existsGlobally) {
+        await User.createUser({
+          username,
+          password,
+          role: "Student",
+          firstLogin: true
+        });
+      }
+  
+      course.members.push({
+        username,
+        firstName,
+        lastName
+      });
+  
+      addedCount++;
+    }
+  
+    saveCourses(courses);
+  
+    res.json({
+      message: "CSV processed",
+      added: addedCount
+    });
+  });
+  
