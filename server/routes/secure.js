@@ -530,3 +530,185 @@ router.delete("/slot/:slotId", (req, res) => {
     res.json({ message: "Slot deleted" });
   });
   
+
+  // -----------------------------------------------------------------------------
+// GET /api/secure/grading/current
+// Finds the current slot based on the current time.
+// If no active slot exists, returns the next upcoming slot.
+// -----------------------------------------------------------------------------
+router.get("/grading/current", (req, res) => {
+    const now = new Date();
+  
+    const slots = getAllSlots();
+    const sheets = getAllSheets();
+    const courses = getAllCourses();
+  
+    if (slots.length === 0) {
+      return res.json({ message: "No slots available" });
+    }
+  
+    // Find active slot
+    let currentSlot = slots.find(s => {
+      const start = new Date(s.startTime);
+      const end = new Date(s.endTime);
+      return now >= start && now <= end;
+    });
+  
+    // If none active, pick next upcoming
+    if (!currentSlot) {
+      const upcoming = slots
+        .filter(s => new Date(s.startTime) > now)
+        .sort((a, b) => new Date(a.startTime) - new Date(b.startTime));
+      if (upcoming.length > 0) {
+        currentSlot = upcoming[0];
+      } else {
+        // Otherwise, use the last slot
+        currentSlot = slots[slots.length - 1];
+      }
+    }
+  
+    const sheet = sheets.find(s => s.id === currentSlot.sheetId);
+  
+    res.json({
+      slot: currentSlot,
+      sheet
+    });
+  });
+
+  
+  // -----------------------------------------------------------------------------
+// GET /api/secure/grading/slot/:slotId/next
+// Returns the next slot in chronological order
+// -----------------------------------------------------------------------------
+router.get("/grading/slot/:slotId/next", (req, res) => {
+    const slotId = Number(req.params.slotId);
+  
+    const slots = getAllSlots().sort(
+      (a, b) => new Date(a.startTime) - new Date(b.startTime)
+    );
+  
+    const index = slots.findIndex(s => s.id === slotId);
+    if (index < 0 || index === slots.length - 1) {
+      return res.json({ message: "No next slot" });
+    }
+  
+    res.json({ slot: slots[index + 1] });
+  });
+  
+  
+  // -----------------------------------------------------------------------------
+  // GET /api/secure/grading/slot/:slotId/previous
+  // Returns the previous slot in chronological order
+  // -----------------------------------------------------------------------------
+  router.get("/grading/slot/:slotId/previous", (req, res) => {
+    const slotId = Number(req.params.slotId);
+  
+    const slots = getAllSlots().sort(
+      (a, b) => new Date(a.startTime) - new Date(b.startTime)
+    );
+  
+    const index = slots.findIndex(s => s.id === slotId);
+    if (index <= 0) {
+      return res.json({ message: "No previous slot" });
+    }
+  
+    res.json({ slot: slots[index - 1] });
+  });
+
+  // -----------------------------------------------------------------------------
+// POST /api/secure/grade/:slotId/:username
+// Apply or modify a grade for a student in a slot
+// -----------------------------------------------------------------------------
+router.post("/grade/:slotId/:username", (req, res) => {
+    const slotId = Number(req.params.slotId);
+    const username = req.params.username;
+  
+    const { mark, bonus, penalty, comment } = req.body;
+    const grader = req.user.username;
+  
+    const slots = getAllSlots();
+    const slot = slots.find(s => s.id === slotId);
+  
+    if (!slot) {
+      return res.status(404).json({ error: "Slot not found" });
+    }
+  
+    if (!slot.members.includes(username)) {
+      return res.status(400).json({ error: "User is not signed up for this slot" });
+    }
+  
+    if (!slot.grades) slot.grades = [];
+  
+    let existing = slot.grades.find(g => g.username === username);
+  
+    if (existing) {
+      // Modification requires comment
+      if (!comment || comment.trim() === "") {
+        return res.status(400).json({
+          error: "Comment required to modify existing grade"
+        });
+      }
+  
+      existing.mark = mark;
+      existing.bonus = bonus;
+      existing.penalty = penalty;
+      existing.comment = existing.comment + " | " + comment;
+      existing.gradedBy = grader;
+      existing.gradedAt = new Date().toISOString();
+    } else {
+      // New grade
+      if (!comment || comment.trim() === "") {
+        return res.status(400).json({
+          error: "Comment required for new grade"
+        });
+      }
+  
+      slot.grades.push({
+        username,
+        mark,
+        bonus,
+        penalty,
+        comment,
+        gradedBy: grader,
+        gradedAt: new Date().toISOString()
+      });
+    }
+  
+    saveSlots(slots);
+  
+    res.json({ message: "Grade saved", slot });
+  });
+
+  
+// -----------------------------------------------------------------------------
+// GET /api/secure/grade/:slotId/:username/history
+// Shows the most recent grade entry with its metadata
+// -----------------------------------------------------------------------------
+router.get("/grade/:slotId/:username/history", (req, res) => {
+    const slotId = Number(req.params.slotId);
+    const username = req.params.username;
+  
+    const slots = getAllSlots();
+    const slot = slots.find(s => s.id === slotId);
+  
+    if (!slot) {
+      return res.status(404).json({ error: "Slot not found" });
+    }
+  
+    if (!slot.grades) {
+      return res.json({ message: "No grades available" });
+    }
+  
+    const grade = slot.grades.find(g => g.username === username);
+  
+    if (!grade) {
+      return res.json({ message: "No grade recorded" });
+    }
+  
+    res.json({
+      gradedBy: grade.gradedBy,
+      gradedAt: grade.gradedAt,
+      comment: grade.comment
+    });
+  });
+  
