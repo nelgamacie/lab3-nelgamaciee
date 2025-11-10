@@ -1,3 +1,49 @@
+// ===========================================
+// AUTO-DETECT BACKEND SERVER URL
+// ===========================================
+
+// If running locally → use localhost backend
+// If running on EC2 → automatically use EC2 hostname
+const backendUrl =
+  window.location.hostname === "localhost"
+    ? "http://localhost:3000"
+    : `http://${window.location.hostname}:3000`;
+
+// Helper: convert "/api/xyz" → full backend URL
+function toBackendUrl(pathOrUrl) {
+  try { new URL(pathOrUrl); return pathOrUrl; } catch (_) {}
+  const needsSlash = !pathOrUrl.startsWith("/");
+  return `${backendUrl}${needsSlash ? "/" : ""}${pathOrUrl}`;
+}
+
+// ======================================================
+// Helper & Utility Functions (patched)
+// ======================================================
+
+// Generic helper for making API calls to the backend.
+// Accepts relative paths like "/api/courses" or absolute URLs.
+// (Optional) enable credentials if your backend uses cookies/sessions.
+async function apiRequest(url, method = "GET", data = null, { withCredentials = false } = {}) {
+  const options = {
+    method,
+    headers: { "Content-Type": "application/json" },
+    // credentials: 'include' // uncomment AND set withCredentials=true when calling if you need cookies
+  };
+  if (withCredentials) options.credentials = 'include';
+  if (data) options.body = JSON.stringify(data);
+
+  const res = await fetch(toBackendUrl(url), options);
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(text || `Request failed: ${res.status}`);
+  }
+  // Some endpoints may return 204 No Content
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+
+
 // ======================================================
 // Helper & Utility Functions
 // ======================================================
@@ -5,12 +51,12 @@
 // Generic helper function for making API calls to the backend.
 // It supports GET, POST, PUT, and DELETE requests.
 // If 'data' is provided, it is sent as JSON in the request body.
-async function apiRequest(url, method = "GET", data = null) {
-    const options = { method, headers: { "Content-Type": "application/json" } };
-    if (data) options.body = JSON.stringify(data);
-    const res = await fetch(url, options);
-    return res.json();
-  }
+// async function apiRequest(url, method = "GET", data = null) {
+//     const options = { method, headers: { "Content-Type": "application/json" } };
+//     if (data) options.body = JSON.stringify(data);
+//     const res = await fetch(url, options);
+//     return res.json();
+//   }
   
   // Removes any HTML tags or unwanted spaces from user input.
   // This helps protect against injection and formatting issues.
