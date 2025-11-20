@@ -1,22 +1,18 @@
-// -----------------------------------------------------------------------------
-// roleMiddleware(requiredRole)
-// Returns a middleware function that checks whether the authenticated user
-// has the required role. Used to protect admin-only or TA-only endpoints.
-// -----------------------------------------------------------------------------
+module.exports = function(requiredRoles) {
+  return function(req, res, next) {
+    if (!req.user || !req.user.role) {
+      return res.status(403).json({ error: "Access denied" });
+    }
 
-module.exports = function(requiredRole) {
-    return function(req, res, next) {
-      // req.user is injected by authMiddleware after decoding JWT
-      if (!req.user || !req.user.role) {
-        return res.status(403).json({ error: "Access denied" });
-      }
-  
-      // Check if the user's role matches what the route requires
-      if (req.user.role !== requiredRole) {
-        return res.status(403).json({ error: "Insufficient privileges" });
-      }
-  
-      next();
-    };
+    // Normalize to array
+    const allowed = Array.isArray(requiredRoles)
+      ? requiredRoles
+      : [requiredRoles];
+
+    if (!allowed.includes(req.user.role)) {
+      return res.status(403).json({ error: "Insufficient privileges" });
+    }
+
+    next();
   };
-  
+};

@@ -1,4 +1,5 @@
-const { readJson, writeJson } = require("server/utils/fileDb.js");
+const { readJson, writeJson } = require("../utils/fileDb");
+
 
 // -----------------------------------------------------------------------------
 // FILE NAMES

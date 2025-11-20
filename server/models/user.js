@@ -1,4 +1,4 @@
-const { readJson, writeJson } = require("server/utils/fileDb.js");
+const { readJson, writeJson } = require("../utils/fileDb");
 const bcrypt = require("bcrypt");
 
 const FILE = "users.json";

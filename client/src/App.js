@@ -1,25 +1,56 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
+
+// Import all page components
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import FirstLoginPage from "./pages/FirstLoginPage";
 import TADashboard from "./pages/TADashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+
+// Authentication wrapper components
 import ProtectedRoute from "./components/ProtectedRoute";
-import { AuthProvider } from "./context/AuthContext";
+import { AuthProvider } from "./components/AuthContext";
+
+/*
+  App.js holds all routing logic for the React frontend.
+  This determines:
+  - which pages users can see
+  - which routes require authentication
+  - which routes require specific roles (TA, Student, Admin)
+*/
 
 function App() {
   return (
+    // AuthProvider stores the logged-in user and JWT in context.
     <AuthProvider>
+
       <Router>
         <Routes>
 
-          {/* Public pages */}
+          {/*
+            PUBLIC ROUTES (no authentication required)
+            These are always accessible.
+          */}
+
+          {/* Landing page (default homepage) */}
           <Route path="/" element={<LandingPage />} />
+
+          {/* Login form page */}
           <Route path="/login" element={<LoginPage />} />
+
+          {/* Page shown when a user must change password on first login */}
           <Route path="/first-login" element={<FirstLoginPage />} />
 
-          {/* TA Dashboard */}
+
+          {/*
+            PROTECTED ROUTES
+            These require:
+            1. A valid JWT
+            2. User role matching the route's required roles
+          */}
+
+          {/* TA dashboard — accessible to TA or Admin */}
           <Route
             path="/ta"
             element={
@@ -29,7 +60,7 @@ function App() {
             }
           />
 
-          {/* Student Dashboard */}
+          {/* Student dashboard — accessible only to students */}
           <Route
             path="/student"
             element={
@@ -39,7 +70,7 @@ function App() {
             }
           />
 
-          {/* Admin Dashboard */}
+          {/* Admin dashboard — accessible only to admin */}
           <Route
             path="/admin"
             element={
@@ -49,10 +80,16 @@ function App() {
             }
           />
 
-          {/* Default fallback */}
+
+          {/*
+            FALLBACK ROUTE
+            Any unknown route will redirect to "/"
+          */}
           <Route path="*" element={<Navigate to="/" />} />
+
         </Routes>
       </Router>
+
     </AuthProvider>
   );
 }
