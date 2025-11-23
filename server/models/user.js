@@ -56,13 +56,19 @@ async function createUser({ username, password, role, firstLogin = true }) {
 // Replaces a user record in users.json with updated information
 // -----------------------------------------------------------------------------
 function updateUser(updatedUser) {
+  if (!updatedUser || !updatedUser.id) {
+    throw new Error("Invalid user object: missing id");
+  }
+
   const users = getAllUsers();
   const index = users.findIndex(u => u.id === updatedUser.id);
 
-  if (index !== -1) {
-    users[index] = updatedUser;
-    saveUsers(users);
+  if (index === -1) {
+    throw new Error(`User with id ${updatedUser.id} not found`);
   }
+
+  users[index] = updatedUser;
+  saveUsers(users);
 }
 
 // -----------------------------------------------------------------------------

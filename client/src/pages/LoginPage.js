@@ -20,14 +20,15 @@ export default function LoginPage() {
 
       // FIRST LOGIN FLOW: do NOT call login()
       if (res.data.firstLogin === true) {
-        // Save username temporarily (for first-login page)
-        localStorage.setItem("firstLoginUser", username);
+        login(null, res.data.role, username); 
         navigate("/first-login");
         return;
       }
+      
 
       // Normal login flow
-      login(res.data.token, res.data.role);
+      login(res.data.token, res.data.role, username);
+
 
       if (res.data.role === "TA" || res.data.role === "Admin") {
         navigate("/ta");

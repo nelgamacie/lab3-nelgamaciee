@@ -5,7 +5,6 @@ const AuthContext = createContext();
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
 
-  // Load user from localStorage on refresh
   useEffect(() => {
     const data = localStorage.getItem("user");
     if (data) {
@@ -13,7 +12,8 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const login = (userData) => {
+  const login = (token, role, username) => {
+    const userData = { token, role, username };
     setUser(userData);
     localStorage.setItem("user", JSON.stringify(userData));
   };
