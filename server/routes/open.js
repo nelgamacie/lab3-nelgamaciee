@@ -17,7 +17,8 @@ const {
 // - Show all signup sheets belonging to each course
 // -----------------------------------------------------------------------------
 router.get("/search", (req, res) => {
-  const query = (req.query.course || "").trim().toLowerCase();
+  // Normalize query: trim, lowercase, and remove all whitespace
+  const query = (req.query.course || "").trim().toLowerCase().replace(/\s+/g, "");
 
   // Empty search returns nothing
   if (!query) {
@@ -27,12 +28,13 @@ router.get("/search", (req, res) => {
   const courses = getAllCourses();
   const sheets = getAllSheets();
 
-  // Filter courses by termCode or name
+  // Filter courses by termCode or name (normalize for comparison)
   const results = courses
-    .filter(c =>
-      c.termCode.toLowerCase().includes(query) ||
-      c.name.toLowerCase().includes(query)
-    )
+    .filter(c => {
+      const normalizedTermCode = c.termCode.toLowerCase().replace(/\s+/g, "");
+      const normalizedName = c.name.toLowerCase().replace(/\s+/g, "");
+      return normalizedTermCode.includes(query) || normalizedName.includes(query);
+    })
     .map(course => {
       const courseSheets = sheets.filter(s => s.courseId === course.id);
       return {
@@ -62,7 +64,12 @@ router.get("/sheet/:id", (req, res) => {
     return res.status(404).json({ error: "Signup sheet not found" });
   }
 
-  const slots = getAllSlots().filter(s => s.sheetId === sheetId);
+  const slots = getAllSlots()
+    .filter(s => s.sheetId === sheetId)
+    .map(slot => ({
+      ...slot,
+      signupCount: slot.members ? slot.members.length : 0
+    }));
 
   res.json({
     sheet,
