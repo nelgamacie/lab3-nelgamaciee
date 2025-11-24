@@ -1,0 +1,82 @@
+:root {
+    /* Primary purple gradient */
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  
+    /* Lighter background gradient */
+    --background-gradient: linear-gradient(135deg, rgba(102,126,234,0.1) 0%, rgba(118,75,162,0.1) 100%);
+  
+    /* Accent colors */
+    --primary: #764ba2;
+    --primary-light: #a38cd9;
+    --primary-dark: #4b2e83;
+  
+    --text-dark: #333;
+    --text-light: #fff;
+  
+    --card-bg: rgba(255, 255, 255, 0.95);
+    --card-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  
+    --radius: 20px;
+  }
+  
+  /* Universal page wrapper */
+  .page-container {
+    min-height: 100vh;
+    background: var(--primary-gradient);
+    padding: 40px 20px;
+  }
+  
+  /* Purple Card */
+  .card {
+    background: var(--card-bg);
+    padding: 40px;
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+  }
+  
+  /* Buttons */
+  .btn-primary {
+    padding: 14px 32px;
+    font-size: 1.1rem;
+    background: var(--primary-gradient);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+    transition: all 0.3s ease;
+  }
+  
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+  }
+  
+  /* Inputs */
+  .input {
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 2px solid #e0e0e0;
+    width: 100%;
+    font-size: 1rem;
+    margin-bottom: 20px;
+  }
+  
+  .input:focus {
+    border-color: #667eea;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+  }
+  
+  /* Headings */
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    color: transparent;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  

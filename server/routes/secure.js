@@ -4,13 +4,35 @@ const router = express.Router();
 const {
   getAllCourses,
   saveCourses,
-  getAllSheets
+  getAllSheets,
+  saveSheets,
+  getAllSlots,
+  saveSlots
 } = require("../models/dataModels");
+
+const User = require("../models/user");
+
 
 // -----------------------------------------------------------------------------
 // Only TA and Admin should reach these routes.
 // -----------------------------------------------------------------------------
 
+// -----------------------------------------------------------------------------
+// GET /api/secure/course
+// Get all courses
+// -----------------------------------------------------------------------------
+router.get("/course", (req, res) => {
+  const courses = getAllCourses();
+  const sheets = getAllSheets();
+  
+  // Include whether each course has sheets
+  const coursesWithInfo = courses.map(course => ({
+    ...course,
+    hasSheets: sheets.some(s => s.courseId === course.id)
+  }));
+  
+  res.json(coursesWithInfo);
+});
 
 // -----------------------------------------------------------------------------
 // POST /api/secure/course
