@@ -7,6 +7,7 @@ import FirstLoginPage from "./pages/FirstLoginPage";
 import TADashboard from "./pages/TADashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import CourseMembers from "./pages/CourseMembers";
 
 // Authentication wrapper components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -59,6 +60,15 @@ function App() {
               </ProtectedRoute>
             }
           />
+
+           <Route
+          path="/ta/course/:courseId/members"
+          element={
+            <ProtectedRoute roles={["TA", "Admin"]}>
+              <CourseMembers />
+            </ProtectedRoute>
+          }
+        />
 
           {/* Student dashboard — accessible only to students */}
           <Route
