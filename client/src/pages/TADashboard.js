@@ -509,6 +509,23 @@ export default function TADashboard() {
             }}>
               📋 All Courses {courses.length > 0 && `(${courses.length})`}
             </h2>
+           <button
+  onClick={() => navigate("/ta/grading")}
+  style={{
+    padding: "10px 20px",
+    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+    color: "white",
+    border: "none",
+    borderRadius: "10px",
+    cursor: "pointer",
+    fontWeight: "600",
+    marginLeft: "10px"
+  }}
+>
+  🎯 Grading Mode
+</button>
+
+
             <button
               onClick={() => loadCourses(true)}
               style={{

@@ -10,6 +10,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import CourseMembers from "./pages/CourseMembers";
 import CourseSheets from "./pages/CourseSheets";
 import CourseSlots from "./pages/CourseSlots";
+import GradingPage from "./pages/GradingPage";
 
 
 // Authentication wrapper components
@@ -108,6 +109,14 @@ function App() {
   element={
     <ProtectedRoute roles={["TA", "Admin"]}>
       <CourseSlots />
+    </ProtectedRoute>
+  }
+/>
+<Route
+  path="/ta/grading"
+  element={
+    <ProtectedRoute roles={["TA", "Admin"]}>
+      <GradingPage />
     </ProtectedRoute>
   }
 />
