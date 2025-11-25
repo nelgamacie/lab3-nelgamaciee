@@ -412,7 +412,33 @@ router.delete("/course/:id/sheet/:sheetId", (req, res) => {
   
     res.json({ message: "Signup sheet deleted" });
   });
-    
+    // -----------------------------------------------------------------------------
+// GET /api/secure/course/:id/sheets
+// Return the course and all signup sheets for that course
+// -----------------------------------------------------------------------------
+router.get("/course/:id/sheets", (req, res) => {
+  const courseId = Number(req.params.id);
+
+  const courses = getAllCourses();
+  const sheets = getAllSheets();
+
+  const course = courses.find(c => c.id === courseId);
+  if (!course) {
+    return res.status(404).json({ error: "Course not found" });
+  }
+
+  const courseSheets = sheets.filter(s => s.courseId === courseId);
+
+  res.json({
+    course,
+    sheets: courseSheets
+  });
+});
+
+router.get("/slot-list", (req, res) => {
+  const slots = getAllSlots();
+  res.json({ slots });
+});
 
 // -----------------------------------------------------------------------------
 // POST /api/secure/sheet/:sheetId/slot
@@ -526,6 +552,8 @@ router.put("/slot/:slotId", (req, res) => {
     res.json({ message: "Slot updated", slot });
   });
 
+  
+
 // -----------------------------------------------------------------------------
 // DELETE /api/secure/slot/:slotId
 // Delete a slot only if it is empty
@@ -552,6 +580,28 @@ router.delete("/slot/:slotId", (req, res) => {
     res.json({ message: "Slot deleted" });
   });
   
+// -----------------------------------------------------------------------------
+// GET /api/secure/sheet/:sheetId/slots
+// Return all slots for a given signup sheet
+// -----------------------------------------------------------------------------
+router.get("/sheet/:sheetId/slots", (req, res) => {
+  const sheetId = Number(req.params.sheetId);
+
+  const sheets = getAllSheets();
+  const slots = getAllSlots();
+
+  const sheet = sheets.find(s => s.id === sheetId);
+  if (!sheet) {
+    return res.status(404).json({ error: "Sheet not found" });
+  }
+
+  const sheetSlots = slots.filter(s => s.sheetId === sheetId);
+
+  res.json({
+    sheet,
+    slots: sheetSlots
+  });
+});
 
   // -----------------------------------------------------------------------------
 // GET /api/secure/grading/current
