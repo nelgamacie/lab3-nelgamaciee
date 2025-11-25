@@ -121,6 +121,19 @@ function App() {
   }
 />
 
+{/* ============================= */}
+{/* STUDENT ROUTES */}
+{/* ============================= */}
+
+<Route
+  path="/student"
+  element={
+    <ProtectedRoute allowedRoles={['Student']}>
+      <StudentDashboard />
+    </ProtectedRoute>
+  }
+/>
+
 
 
           {/*
