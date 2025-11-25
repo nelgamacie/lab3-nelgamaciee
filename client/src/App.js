@@ -8,6 +8,7 @@ import TADashboard from "./pages/TADashboard";
 import StudentDashboard from "./pages/StudentDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import CourseMembers from "./pages/CourseMembers";
+import CourseSheets from "./pages/CourseSheets";
 
 // Authentication wrapper components
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -90,6 +91,14 @@ function App() {
             }
           />
 
+          <Route
+  path="/ta/course/:courseId/sheets"
+  element={
+    <ProtectedRoute roles={["TA", "Admin"]}>
+      <CourseSheets />
+    </ProtectedRoute>
+  }
+/>
 
           {/*
             FALLBACK ROUTE

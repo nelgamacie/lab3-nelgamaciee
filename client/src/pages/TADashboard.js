@@ -832,6 +832,24 @@ export default function TADashboard() {
   👥 Manage Members
 </button>
 
+<button
+  onClick={() => navigate(`/ta/course/${course.id}/sheets`)}
+  style={{
+    padding: "10px 20px",
+    background: "#f5f5f5",
+    color: "#666",
+    border: "2px solid #e0e0e0",
+    borderRadius: "10px",
+    cursor: "pointer",
+    fontWeight: "600",
+    fontSize: "0.9rem",
+    transition: "all 0.3s ease"
+  }}
+>
+  📄 Sheets
+</button>
+
+
                         </div>
                       </div>
                     </>
