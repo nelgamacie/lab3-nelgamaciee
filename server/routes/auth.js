@@ -116,6 +116,15 @@ router.post("/change-password", async (req, res) => {
     return res.status(401).json({ error: "Incorrect current password" });
   }
 
+  // Do NOT allow using the same password
+const isSame = await bcrypt.compare(newPassword, user.password);
+if (isSame) {
+  return res.status(400).json({
+    error: "New password cannot be the same as the old password"
+  });
+}
+
+
   const hashed = await bcrypt.hash(newPassword, 10);
   user.password = hashed;
 
