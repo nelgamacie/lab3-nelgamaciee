@@ -24,19 +24,19 @@ export default function LoginPage() {
         navigate("/first-login");
         return;
       }
-      
-
       // Normal login flow
-      login(res.data.token, res.data.role, username);
+login(res.data.token, res.data.role, username);
 
-
-      if (res.data.role === "TA" || res.data.role === "Admin") {
-        navigate("/ta");
-      } else if (res.data.role === "Student") {
-        navigate("/student");
-      } else {
-        setError("Unknown role.");
-      }
+// Redirect by ROLE
+if (res.data.role === "Admin") {
+  navigate("/admin");              // <-- FIXED
+} else if (res.data.role === "TA") {
+  navigate("/ta");                 // <-- TA ONLY
+} else if (res.data.role === "Student") {
+  navigate("/student");
+} else {
+  setError("Unknown role.");
+}
 
     } catch (err) {
       if (err.response && err.response.data && err.response.data.error) {

@@ -13,6 +13,7 @@ import CourseSlots from "./pages/CourseSlots";
 import GradingPage from "./pages/GradingPage";
 
 
+
 // Authentication wrapper components
 import ProtectedRoute from "./components/ProtectedRoute";
 import { AuthProvider } from "./components/AuthContext";
@@ -133,6 +134,10 @@ function App() {
     </ProtectedRoute>
   }
 />
+
+<Route path="/admin" element={<AdminDashboard />} />
+
+
 
 
 

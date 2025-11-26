@@ -1,11 +1,22 @@
 const express = require("express");
+const bcrypt = require("bcrypt");
 const router = express.Router();
 
 const User = require("../models/user");
 
 // -----------------------------------------------------------------------------
+// MIDDLEWARE: Only admins can access these routes
+// -----------------------------------------------------------------------------
+router.use((req, res, next) => {
+  if (!req.user || req.user.role !== "Admin") {
+    return res.status(403).json({ error: "Admin access required" });
+  }
+  next();
+});
+
+// -----------------------------------------------------------------------------
 // GET /api/admin/users
-// Returns a list of all users (for admin UI)
+// Return all users (for admin UI)
 // -----------------------------------------------------------------------------
 router.get("/users", (req, res) => {
   const users = User.getAllUsers();
@@ -13,66 +24,101 @@ router.get("/users", (req, res) => {
 });
 
 // -----------------------------------------------------------------------------
-// POST /api/admin/promote/:username
-// Promote a user to TA
+// POST /api/admin/add-ta
+// Create a new TA user
+//
+// Body:
+//   username
+//   password
 // -----------------------------------------------------------------------------
-router.post("/promote/:username", (req, res) => {
-  const username = req.params.username;
+router.post("/add-ta", async (req, res) => {
+  const { username, password } = req.body;
 
-  const user = User.findByUsername(username);
-  if (!user) {
-    return res.status(404).json({ error: "User not found" });
-  }
+  if (!username || !password)
+    return res.status(400).json({ error: "Missing username or password" });
 
-  user.role = "TA";
-  User.updateUser(user);
+  const existing = User.findByUsername(username);
+  if (existing)
+    return res.status(409).json({ error: "Username already exists" });
 
-  res.json({ message: "User promoted to TA", user });
+  await User.createUser({
+    username,
+    password,
+    role: "TA",
+    firstLogin: true, // Must change password on first login
+  });
+
+  res.json({ message: "TA created successfully" });
 });
 
 // -----------------------------------------------------------------------------
-// POST /api/admin/demote/:username
-// Demote a TA back to Student
+// POST /api/admin/remove-ta/:username
+// Remove TA user (cannot remove Admin or students)
 // -----------------------------------------------------------------------------
-router.post("/demote/:username", (req, res) => {
+router.post("/remove-ta/:username", (req, res) => {
   const username = req.params.username;
 
   const user = User.findByUsername(username);
-  if (!user) {
-    return res.status(404).json({ error: "User not found" });
-  }
 
-  user.role = "Student";
-  User.updateUser(user);
+  if (!user) return res.status(404).json({ error: "User not found" });
 
-  res.json({ message: "User demoted to Student", user });
+  if (user.role !== "TA")
+    return res.status(409).json({ error: "Only TA accounts can be removed" });
+
+  User.deleteUser(username);
+
+  res.json({ message: "TA removed successfully" });
 });
 
 // -----------------------------------------------------------------------------
 // POST /api/admin/reset-password/:username
-// Reset any user's password
+// Reset ANY user’s password
 //
-// Requirements:
-// - Reset password to a value provided by admin
-// - Set firstLogin = true (forces password change)
+// Body:
+//   newPassword
+//
+// Must: set firstLogin = true
 // -----------------------------------------------------------------------------
 router.post("/reset-password/:username", async (req, res) => {
   const username = req.params.username;
   const { newPassword } = req.body;
 
-  if (!newPassword) {
-    return res.status(400).json({ error: "newPassword required" });
-  }
+  if (!newPassword)
+    return res.status(400).json({ error: "newPassword is required" });
 
   const user = User.findByUsername(username);
-  if (!user) {
-    return res.status(404).json({ error: "User not found" });
-  }
+  if (!user) return res.status(404).json({ error: "User not found" });
 
-  // Overwrite password
-  await User.updatePassword(username, newPassword, true);
+  const hashed = await bcrypt.hash(newPassword, 10);
 
-  res.json({ message: "Password reset successfully" });
+  User.updateUser(username, {
+    password: hashed,
+    firstLogin: true, // Must change on login
+  });
+
+  res.json({ message: "Password reset and user flagged for first login" });
+});
+
+// -----------------------------------------------------------------------------
+// POST /api/admin/set-role
+// Admin can change a user's role: Student → TA, TA → Student, etc.
+// -----------------------------------------------------------------------------
+router.post("/set-role", (req, res) => {
+  const { username, role } = req.body;
+
+  if (!username || !role)
+    return res.status(400).json({ error: "Missing username or role" });
+
+  const validRoles = ["Admin", "TA", "Student"];
+  if (!validRoles.includes(role))
+    return res.status(400).json({ error: "Invalid role" });
+
+  const user = User.findByUsername(username);
+  if (!user) return res.status(404).json({ error: "User not found" });
+
+  User.updateUser(username, { role });
+
+  res.json({ message: `Role updated to ${role}` });
 });
 
 module.exports = router;
