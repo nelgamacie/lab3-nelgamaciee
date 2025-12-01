@@ -8,6 +8,7 @@ const {
   findSheetById
 } = require("../models/dataModels");
 
+
 // -----------------------------------------------------------------------------
 // GET /api/open/search?course=code
 // Search courses and their signup sheets by course code (case-insensitive).
@@ -17,34 +18,41 @@ const {
 // - Show all signup sheets belonging to each course
 // -----------------------------------------------------------------------------
 router.get("/search", (req, res) => {
-  // Normalize query: trim, lowercase, and remove all whitespace
-  const query = (req.query.course || "").trim().toLowerCase().replace(/\s+/g, "");
+  const q = (req.query.course || "").trim().toLowerCase();
 
-  // Empty search returns nothing
-  if (!query) {
-    return res.json([]);
-  }
+  // Get all courses from dataModels
+  const courses = getAllCourses().filter(c =>
+    c.termCode.toLowerCase().includes(q) ||
+    c.name.toLowerCase().includes(q)
+  );
 
-  const courses = getAllCourses();
-  const sheets = getAllSheets();
+  // Attach sheets & slots
+  const allSheets = getAllSheets();
+  const allSlots = getAllSlots();
 
-  // Filter courses by termCode or name (normalize for comparison)
-  const results = courses
-    .filter(c => {
-      const normalizedTermCode = c.termCode.toLowerCase().replace(/\s+/g, "");
-      const normalizedName = c.name.toLowerCase().replace(/\s+/g, "");
-      return normalizedTermCode.includes(query) || normalizedName.includes(query);
-    })
-    .map(course => {
-      const courseSheets = sheets.filter(s => s.courseId === course.id);
-      return {
-        course,
-        sheets: courseSheets
-      };
-    });
+  const result = courses.map(c => {
+    const sheets = allSheets
+      .filter(s => s.courseId === c.id)
+      .map(sheet => ({
+        ...sheet,
+        slots: allSlots
+          .filter(sl => sl.sheetId === sheet.id)
+          .map(sl => ({
+            ...sl,
+            signupCount: sl.signups?.length || 0
+          }))
+      }));
 
-  res.json(results);
+    return {
+      course: c,
+      sheets
+    };
+  });
+
+  res.json(result);
 });
+
+
 
 // -----------------------------------------------------------------------------
 // GET /api/open/sheet/:id

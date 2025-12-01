@@ -456,12 +456,6 @@ export default function CourseSheets() {
   🕒 Manage Slots
 </button>
 
-<button onClick={() => navigate(`/ta/grade/${sheet.id}`)}>
-  Grade
-</button>
-
-
-
 </div>
 }
                     <button

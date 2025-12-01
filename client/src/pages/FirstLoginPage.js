@@ -17,26 +17,33 @@ export default function FirstLoginPage() {
     e.preventDefault();
     setError("");
     setSuccess("");
-
+  
+    // FRONT-END VALIDATION
+    if (oldPassword === newPassword) {
+      setError("New password must be different from the old password.");
+      return;
+    }
+  
     try {
       const res = await api.post("/auth/first-login-change", {
         username: user.username,
         oldPassword,
         newPassword
       });
-
+  
       setSuccess("Password changed successfully. Redirecting to login...");
-
+  
       setTimeout(() => navigate("/login"), 1500);
-
+  
     } catch (err) {
-      if (err.response && err.response.data && err.response.data.error) {
+      if (err.response?.data?.error) {
         setError(err.response.data.error);
       } else {
         setError("Failed to update password.");
       }
     }
   };
+  
 
   return (
     <div style={{ padding: "20px" }}>

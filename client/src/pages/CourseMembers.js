@@ -565,22 +565,28 @@ const handleDeleteMember = async (username) => {
             per line.
           </p>
           <form onSubmit={handleCsvSubmit}>
-            <textarea
-              value={csvText}
-              onChange={(e) => setCsvText(e.target.value)}
-              rows={6}
-              placeholder={`Example:
-Doe, John, jdoe, Password123!
-Smith, Jane, jsmith, Abc123!!`}
-              style={{
-                width: "100%",
-                padding: "10px",
-                borderRadius: "10px",
-                border: "2px solid #e0e0e0",
-                resize: "vertical",
-                marginBottom: "10px"
-              }}
-            />
+          <input
+  type="file"
+  accept=".csv"
+  onChange={(e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setCsvText(event.target.result); // backend still expects text in csvText
+    };
+    reader.readAsText(file);
+  }}
+  style={{
+    padding: "10px",
+    borderRadius: "10px",
+    border: "2px solid #e0e0e0",
+    marginBottom: "10px",
+    background: "#fff",
+  }}
+/>
+
             <button
               type="submit"
               style={{

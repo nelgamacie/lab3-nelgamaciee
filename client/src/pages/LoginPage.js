@@ -136,7 +136,7 @@ if (res.data.role === "Admin") {
                 fontWeight: "600",
                 fontSize: "0.95rem"
               }}>
-                👤 Username
+                👤 Email/Username
               </label>
               <input 
                 type="text"
